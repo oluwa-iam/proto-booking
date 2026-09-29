@@ -228,6 +228,24 @@
     .rie-pill-tab.on{background:var(--rn);color:#fff;border-color:var(--rn);}
     .rie-availbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
 
+    /* ===== Vue semaine façon agenda (sélection au quart d'heure) ===== */
+    .wk-wrap{overflow-x:auto;}
+    .wk{display:grid;grid-template-columns:62px repeat(7,minmax(94px,1fr));border:1px solid var(--bd);border-radius:var(--r-lg);overflow:hidden;min-width:760px;background:var(--card);user-select:none;}
+    .wk-hd{background:var(--bg2);padding:7px 4px;font-size:11px;font-weight:600;color:var(--t2);text-align:center;line-height:1.3;border-bottom:1px solid var(--bd);border-left:1px solid var(--bd);}
+    .wk-hd:first-child{border-left:none;}
+    .wk-hd small{display:block;font-weight:400;color:var(--t3);}
+    .wk-h{grid-row:span 4;background:var(--bg2);padding:3px 6px 0 0;font-size:10.5px;color:var(--t3);text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--bd);}
+    .wk-c{height:13px;cursor:pointer;border-left:1px solid var(--bd);border-top:1px solid transparent;}
+    .wk-c.q0{border-top:1px solid var(--bd);}
+    .wk-c.q2{border-top:1px dotted #DFE4E9;}
+    .wk-c.free:hover{background:var(--info-bg);}
+    .wk-c.busy{background:repeating-linear-gradient(45deg,#F1F3F5,#F1F3F5 4px,#E8EBEE 4px,#E8EBEE 8px);cursor:not-allowed;}
+    .wk-c.closed{background:var(--bg3);cursor:default;}
+    .wk-c.sel{background:var(--blue);}
+    .wk-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--t2);}
+    .wk-legend span{display:flex;align-items:center;gap:6px;}
+    .wk-sw{width:13px;height:13px;border-radius:3px;border:1px solid var(--bd);flex-shrink:0;}
+
     /* ===== Fil d'activité d'une réservation ===== */
     .tl{position:relative;}
     .tl-i{position:relative;padding:0 0 15px 24px;}
@@ -908,7 +926,7 @@
     <div class="notice n-info"><i class="ti ti-info-circle"></i><span>Les modifications s'appliquent aux créneaux non encore réservés. Les réservations existantes ne sont pas affectées.</span></div>
     <div class="fg"><label class="fl">Titre de l'offre</label><input class="fi" type="text" value="Microscopie confocale Leica SP8 — avec opérateur"></div>
     <div class="fg"><label class="fl">Description</label><textarea class="fi" rows="3">Séances de microscopie confocale supervisées par un opérateur qualifié.</textarea></div>
-    <div class="fr"><div class="fg"><label class="fl">Type de service</label><select class="fs"><option selected>Avec opérateur</option><option>Autonomie</option></select></div><div class="fg"><label class="fl">Opérateur</label><select class="fs"><option selected>Jean-François Côté</option><option>Amira Mansouri</option></select></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Type de service</label><select class="fs" id="f-typeservice" onchange="onTypeServiceChange()"><option value="operateur" selected>Avec opérateur</option><option value="form">Autonomie (formation requise)</option><option value="libre">Autonomie (sans formation)</option></select></div><div class="fg"><label class="fl">Opérateur</label><select class="fs"><option selected>Jean-François Côté</option><option>Amira Mansouri</option></select></div></div>
     <div class="fr"><div class="fg"><label class="fl">Fenêtre de réservation</label><select class="fs"><option>2 semaines</option><option selected>1 mois</option><option>2 mois</option></select></div><div class="fg"><label class="fl">Délai d'annulation</label><select class="fs"><option>12h</option><option selected>24h</option><option>48h</option></select></div></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button class="btn" onclick="go('detail-offre')">Annuler</button><button class="btn pri" onclick="go('detail-offre')"><i class="ti ti-check"></i>Enregistrer</button></div>
   </div>
@@ -1006,7 +1024,7 @@
   <div class="card" style="max-width:620px">
     <div class="fg"><label class="fl">Titre de l'offre <span style="color:var(--err)">*</span></label><input class="fi" id="f-titre" type="text" value="Microscopie confocale Leica SP8 — avec opérateur"></div>
     <div class="fg"><label class="fl">Description</label><textarea class="fi" rows="3">Séances de microscopie confocale supervisées par un opérateur qualifié. Idéal pour les chercheurs débutants ou les acquisitions complexes.</textarea></div>
-    <div class="fr"><div class="fg"><label class="fl">Infrastructure <span style="color:var(--err)">*</span></label><select class="fs" id="f-infra" onchange="onInfraChange(this)"><option value="">-- Sélectionner --</option><option value="Labo. imagerie cellulaire — Roger-Gaudry" selected>Labo. imagerie cellulaire — Roger-Gaudry</option><option value="Plateforme cytométrie — Ste-Justine">Plateforme cytométrie — Ste-Justine</option></select></div><div class="fg"><label class="fl">Type de service</label><select class="fs"><option>Avec opérateur</option><option>Autonomie (formation requise)</option><option>Formation initiale</option></select></div></div>
+    <div class="fr"><div class="fg"><label class="fl">Infrastructure <span style="color:var(--err)">*</span></label><select class="fs" id="f-infra" onchange="onInfraChange(this)"><option value="">-- Sélectionner --</option><option value="Labo. imagerie cellulaire — Roger-Gaudry" selected>Labo. imagerie cellulaire — Roger-Gaudry</option><option value="Plateforme cytométrie — Ste-Justine">Plateforme cytométrie — Ste-Justine</option></select></div><div class="fg"><label class="fl">Type de service</label><select class="fs"><option>Avec opérateur</option><option>Autonomie (formation requise)</option><option>Autonomie (sans formation)</option><option>Formation initiale</option></select></div></div>
     <div class="fr"><div class="fg"><label class="fl">Durée minimale</label><select class="fs"><option>30 min</option><option selected>1 heure</option><option>2 heures</option></select></div><div class="fg"><label class="fl">Durée maximale</label><select class="fs"><option>2 heures</option><option selected>4 heures</option><option>Journée</option></select></div></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button class="btn" onclick="go('offres')">Annuler</button><button class="btn" onclick="saveDraft()"><i class="ti ti-device-floppy" style="color:var(--teal)"></i>Sauvegarder le brouillon</button><button class="btn pri" onclick="validateStep1()">Continuer <i class="ti ti-arrow-right"></i></button></div>
   </div>
@@ -1034,6 +1052,14 @@
   <div class="stepper"><div class="step done"><div class="sn">✓</div>Informations générales</div><div class="step done"><div class="sn">✓</div>Équipements</div><div class="step on"><div class="sn">3</div>Conditions d'accès</div><div class="step"><div class="sn">4</div>Plages horaires</div></div>
   <div class="card" style="max-width:780px">
     <div id="notice-step3-reset" class="notice n-warn" style="display:none"><i class="ti ti-alert-triangle"></i><span>La formation requise a été réinitialisée suite à un changement d'équipements.</span></div>
+    <div class="fg">
+      <label class="fl">Approbation des réservations</label>
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <div class="fchip on" id="ap-auto" onclick="setApproval('auto')">Automatique</div>
+        <div class="fchip" id="ap-manuel" onclick="setApproval('manuel')">Approbation manuelle</div>
+      </div>
+      <div id="ap-note" style="font-size:11.5px;color:var(--t2);line-height:1.5"></div>
+    </div>
     <div class="fg"><label class="fl">Formation requise</label><select class="fs" id="f-formation"><option>Aucune</option><option selected>Formation Leica SP8 — Niveau 1</option><option>Formation Leica SP8 — Niveau 2</option></select>
       <div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-md)">
         <i class="ti ti-info-circle" style="color:var(--teal);font-size:14px"></i>
@@ -1193,8 +1219,19 @@
     <div class="step on"><div class="sn">4</div>Plages horaires</div>
   </div>
 
-  <!-- Zone 1 : règles cumulatives -->
+  <!-- Mode de disponibilité -->
   <div class="card" style="max-width:720px;margin-bottom:14px">
+    <div style="font-size:14px;font-weight:600;margin-bottom:2px">Quand cette offre est-elle disponible ?</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:12px">Choisissez le réglage le plus simple qui convienne, puis affinez si nécessaire.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <div class="fchip" id="av-247" onclick="setDispoMode('247')">Disponible en tout temps (24/7)</div>
+      <div class="fchip on" id="av-rules" onclick="setDispoMode('rules')">Plages horaires précises</div>
+    </div>
+    <div id="dispo-247-note" style="display:none;margin-top:12px" class="notice n-ok"><i class="ti ti-circle-check"></i><span>L'équipement est réservable 24 heures sur 24, 7 jours sur 7. Vous pouvez tout de même déclarer des indisponibilités récurrentes ci-dessous.</span></div>
+  </div>
+
+  <!-- Zone 1 : règles cumulatives -->
+  <div class="card" id="card-rules" style="max-width:720px;margin-bottom:14px">
     <div style="font-size:14px;font-weight:600;margin-bottom:2px">Règles de disponibilité</div>
     <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Ajoutez autant de règles que nécessaire — elles s'accumulent sur le calendrier.</div>
 
@@ -1234,6 +1271,25 @@
       <div style="font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Règles actives</div>
       <div id="rules-list" style="display:flex;flex-direction:column;gap:6px"></div>
     </div>
+  </div>
+
+
+  <!-- Indisponibilités récurrentes permanentes -->
+  <div class="card" style="max-width:720px;margin-bottom:14px">
+    <div style="font-size:14px;font-weight:600;margin-bottom:2px">Indisponibilités récurrentes</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:12px">Des plages bloquées chaque semaine, en permanence — entretien, usage interne, réunion d'équipe.</div>
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-lg);padding:14px;margin-bottom:12px">
+      <div style="display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px">
+        <div class="fg" style="margin-bottom:0"><label class="fl">Jour</label>
+          <select class="fs" id="rb-day"><option>Tous les lundis</option><option>Tous les mardis</option><option>Tous les mercredis</option><option>Tous les jeudis</option><option>Tous les vendredis</option><option>Tous les samedis</option><option>Tous les dimanches</option></select></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl">De</label><input class="fi" type="time" id="rb-start" value="13:00"></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl">À</label><input class="fi" type="time" id="rb-end" value="15:00"></div>
+      </div>
+      <div class="fg" style="margin-top:10px;margin-bottom:0"><label class="fl">Motif</label>
+        <select class="fs" id="rb-reason"><option>Entretien hebdomadaire</option><option>Usage interne réservé</option><option>Réunion d'équipe</option><option>Autre</option></select></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn sm pri" onclick="addRecurringBlock()"><i class="ti ti-plus"></i>Ajouter l'indisponibilité</button></div>
+    </div>
+    <div id="recur-list"></div>
   </div>
 
   <!-- Zone 2 : calendrier interactif -->
@@ -1416,7 +1472,30 @@
       <div class="ps">Microscopie confocale Leica SP8 — avec opérateur</div>
     </div>
   </div>
-  <div class="notice n-info" style="max-width:760px"><i class="ti ti-info-circle"></i><span>Vous pouvez combiner plusieurs créneaux — même sur des jours différents — dans une seule réservation. Elle sera approuvée dans son ensemble par le responsable.</span></div>
+  <div class="notice n-info" style="max-width:760px"><i class="ti ti-info-circle"></i><span>Vous pouvez combiner plusieurs créneaux — même sur des jours différents — dans une seule réservation. Elle sera traitée comme un tout.</span></div>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    <div class="fchip on" id="sc-semaine" onclick="setSelMode('semaine')"><i class="ti ti-layout-grid" style="margin-right:5px"></i>Vue semaine</div>
+    <div class="fchip" id="sc-mois" onclick="setSelMode('mois')"><i class="ti ti-calendar" style="margin-right:5px"></i>Vue mois</div>
+  </div>
+
+  <div id="sel-semaine">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <button class="btn sm" onclick="wkShift(-1)"><i class="ti ti-chevron-left"></i></button>
+      <div style="font-size:14px;font-weight:600;min-width:200px;text-align:center" id="wk-label"></div>
+      <button class="btn sm" onclick="wkShift(1)"><i class="ti ti-chevron-right"></i></button>
+      <div style="margin-left:auto;font-size:12px;color:var(--t2)">Cliquez une case libre pour l'ajouter à votre réservation.</div>
+    </div>
+    <div class="wk-wrap"><div class="wk" id="wk-grid"></div></div>
+    <div class="wk-legend">
+      <span><span class="wk-sw" style="background:var(--card)"></span>Libre</span>
+      <span><span class="wk-sw" style="background:var(--blue);border-color:var(--blue)"></span>Retenu par vous</span>
+      <span><span class="wk-sw" style="background:repeating-linear-gradient(45deg,#F1F3F5,#F1F3F5 4px,#E8EBEE 4px,#E8EBEE 8px)"></span>Déjà réservé</span>
+      <span><span class="wk-sw" style="background:var(--bg3)"></span>Hors plage d'ouverture</span>
+    </div>
+  </div>
+
+  <div id="sel-mois" style="display:none">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px">
     <!-- Calendrier -->
     <div>
@@ -1449,6 +1528,8 @@
         </div>
       </div>
     </div>
+  </div>
+
   </div>
 
   <!-- Plage horaire personnalisée -->
@@ -1504,7 +1585,7 @@
       <div class="card">
         <div style="font-size:13px;font-weight:600;margin-bottom:12px">Informations complémentaires</div>
         
-        <div class="fg"><label class="fl">Description de l'utilisation prévue <span style="color:var(--err)">*</span></label><textarea class="fi" rows="3" id="resa-desc">Acquisition d'images z-stack de coupes histologiques pour analyse de la distribution des cellules NK dans les ganglions lymphatiques.</textarea></div>
+        <div class="fg"><label class="fl">Description de l'utilisation prévue <span style="color:var(--t3);font-weight:400">(optionnel)</span></label><textarea class="fi" rows="3" id="resa-desc">Acquisition d'images z-stack de coupes histologiques pour analyse de la distribution des cellules NK dans les ganglions lymphatiques.</textarea></div>
         <div class="fg"><label class="fl">Nombre d'échantillons prévus <span style="color:var(--t3);font-weight:400">(optionnel)</span></label><input class="fi" type="number" min="0" value="0" placeholder="0" style="width:120px"></div>
       </div>
       <div class="card" id="reservation-consumables" style="margin-top:14px">
@@ -3328,6 +3409,87 @@ function rieUnhighlightCard(key){
   const c=document.getElementById('rie-card-'+key); if(c)c.classList.remove('hl');
 }
 
+/* ===== Disponibilité de l'offre : 24/7 ou plages précises ===== */
+let dispoMode='rules', recurBlocks=[
+  {day:'Tous les lundis',start:'13:00',end:'15:00',reason:'Entretien hebdomadaire'}
+];
+function setDispoMode(m){
+  dispoMode=m;
+  document.getElementById('av-247').classList.toggle('on',m==='247');
+  document.getElementById('av-rules').classList.toggle('on',m==='rules');
+  document.getElementById('dispo-247-note').style.display=m==='247'?'flex':'none';
+  const card=document.getElementById('card-rules');
+  if(card)card.style.display=m==='247'?'none':'';
+}
+function addRecurringBlock(){
+  const day=document.getElementById('rb-day').value;
+  const start=document.getElementById('rb-start').value;
+  const end=document.getElementById('rb-end').value;
+  const reason=document.getElementById('rb-reason').value;
+  if(!start||!end||end<=start){notify('Vérifiez les heures de début et de fin.');return;}
+  recurBlocks.push({day:day,start:start,end:end,reason:reason});
+  renderRecurBlocks();
+  notify('Indisponibilité récurrente ajoutée.');
+}
+function removeRecurringBlock(i){
+  recurBlocks.splice(i,1);
+  renderRecurBlocks();
+}
+function renderRecurBlocks(){
+  const host=document.getElementById('recur-list');
+  if(!host)return;
+  if(!recurBlocks.length){
+    host.innerHTML='<div style="font-size:12px;color:var(--t3);text-align:center;padding:10px 0">Aucune indisponibilité récurrente.</div>';
+    return;
+  }
+  host.innerHTML=recurBlocks.map(function(b,i){
+    const last=i===recurBlocks.length-1?';border:none':'';
+    return '<div class="ri" style="padding:9px 0'+last+'">'+
+      '<div class="ri-ic" style="background:var(--err-bg)"><i class="ti ti-ban" style="color:var(--err);font-size:16px"></i></div>'+
+      '<div style="flex:1;margin-left:10px"><div style="font-size:12.5px;font-weight:600">'+b.day+' · '+b.start+' – '+b.end+'</div>'+
+      '<div style="font-size:11px;color:var(--t2)">'+b.reason+' · en permanence</div></div>'+
+      '<button class="btn ghost sm" onclick="removeRecurringBlock('+i+')" style="padding:2px 6px"><i class="ti ti-x" style="color:var(--err)"></i></button>'+
+    '</div>';
+  }).join('');
+}
+
+/* ===== Approbation : automatique par défaut, manuelle si un opérateur intervient ===== */
+let approvalMode='auto';
+function typeServiceValue(){
+  const s=document.getElementById('f-typeservice');
+  return s?s.value:'operateur';
+}
+function setApproval(m){
+  // Une offre avec opérateur impose l'approbation manuelle
+  if(typeServiceValue()==='operateur'&&m==='auto'){renderApproval();return;}
+  approvalMode=m;
+  renderApproval();
+}
+function renderApproval(){
+  const auto=document.getElementById('ap-auto');
+  const man=document.getElementById('ap-manuel');
+  const note=document.getElementById('ap-note');
+  if(!auto)return;
+  const force=typeServiceValue()==='operateur';
+  if(force)approvalMode='manuel';
+  auto.classList.toggle('on',approvalMode==='auto');
+  man.classList.toggle('on',approvalMode==='manuel');
+  auto.style.opacity=force?'.45':'1';
+  auto.style.cursor=force?'not-allowed':'pointer';
+  note.innerHTML=force
+    ? "Cette offre mobilise un opérateur : chaque demande doit être approuvée pour que sa disponibilité soit confirmée. Ce réglage ne peut pas être désactivé."
+    : (approvalMode==='auto'
+      ? "Les réservations sont confirmées sans intervention de votre part. C'est le comportement par défaut."
+      : "Vous validerez chaque demande avant qu'elle soit confirmée.");
+}
+function onTypeServiceChange(){
+  // Le défaut se rétablit à chaque changement : automatique, sauf si un opérateur intervient
+  approvalMode = typeServiceValue()==='operateur' ? 'manuel' : 'auto';
+  renderApproval();
+  const t=typeServiceValue();
+  const f=document.getElementById('f-formation');
+  if(f&&t==='libre')f.value='Aucune';
+}
 function validateStep1(){
   const t=document.getElementById('f-titre');
   const infraSel=document.getElementById('f-infra');
@@ -3602,6 +3764,124 @@ function selectUserDay(ds, d){
   document.getElementById('slots-list').innerHTML=html;
 }
 
+/* ===== Vue semaine façon agenda : sélection au quart d'heure ===== */
+const WK_START=8, WK_END=18, WK_STEP=15;            // de 8h à 18h, par tranches de 15 min
+const WK_DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+// Plages déjà prises par d'autres usagers, en minutes depuis minuit
+const WK_BUSY={
+  '2026-06-11':[[540,660]],          // 9h00 – 11h00
+  '2026-06-12':[[840,900]],          // 14h00 – 15h00
+  '2026-06-15':[[600,705]],          // 10h00 – 11h45
+  '2026-06-16':[[480,540],[780,840]] // 8h-9h et 13h-14h
+};
+const MONTHS_LONG=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+let wkOffset=0, selMode='semaine';
+let wkSelected=new Set();               // clés « iso|minutes »
+let wkDragging=false, wkDragMode='add';
+
+function setSelMode(m){
+  selMode=m;
+  document.getElementById('sc-semaine').classList.toggle('on',m==='semaine');
+  document.getElementById('sc-mois').classList.toggle('on',m==='mois');
+  document.getElementById('sel-semaine').style.display=m==='semaine'?'block':'none';
+  document.getElementById('sel-mois').style.display=m==='mois'?'block':'none';
+  if(m==='semaine')renderWeekGrid();
+}
+function wkShift(d){wkOffset+=d;renderWeekGrid();}
+function wkDates(){
+  const base=new Date(2026,5,10+wkOffset*7);   // semaine de référence : lundi 10 juin 2026
+  const out=[];
+  for(let i=0;i<7;i++)out.push(new Date(base.getFullYear(),base.getMonth(),base.getDate()+i));
+  return out;
+}
+function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function hhmm(min){return String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0');}
+function wkIsBusy(iso,min){
+  return (WK_BUSY[iso]||[]).some(function(r){return min>=r[0]&&min<r[1];});
+}
+function wkIsOpen(iso,min,dayIdx){
+  if(dayIdx>=5)return false;                 // fermé la fin de semaine
+  if(min>=720&&min<780)return false;         // pause de midi
+  return true;
+}
+function renderWeekGrid(){
+  const grid=document.getElementById('wk-grid');
+  if(!grid)return;
+  const days=wkDates();
+  document.getElementById('wk-label').textContent=
+    'Semaine du '+days[0].getDate()+' au '+days[6].getDate()+' '+MONTHS_LONG[days[6].getMonth()]+' '+days[6].getFullYear();
+
+  let html='<div class="wk-hd"></div>';
+  days.forEach(function(d,i){html+='<div class="wk-hd">'+WK_DAYS[i]+'<small>'+d.getDate()+'</small></div>';});
+
+  for(let min=WK_START*60;min<WK_END*60;min+=WK_STEP){
+    const q=(min%60)/WK_STEP;
+    if(q===0)html+='<div class="wk-h">'+(min/60)+'h</div>';
+    days.forEach(function(d,i){
+      const iso=isoOf(d);
+      const key=iso+'|'+min;
+      const sel=wkSelected.has(key);
+      const open=wkIsOpen(iso,min,i);
+      const busy=wkIsBusy(iso,min);
+      let cls='wk-c q'+q+' ';
+      if(sel)cls+='sel';
+      else if(!open)cls+='closed';
+      else if(busy)cls+='busy';
+      else cls+='free';
+      const act=(sel||(open&&!busy))?' data-key="'+key+'"':'';
+      html+='<div class="'+cls+'"'+act+'></div>';
+    });
+  }
+  grid.innerHTML=html;
+
+  grid.querySelectorAll('.wk-c[data-key]').forEach(function(el){
+    el.addEventListener('mousedown',function(e){
+      e.preventDefault();
+      wkDragging=true;
+      wkDragMode=wkSelected.has(el.dataset.key)?'remove':'add';
+      wkApply(el);
+    });
+    el.addEventListener('mouseenter',function(){ if(wkDragging)wkApply(el); });
+    el.addEventListener('click',function(){ if(!wkDragging)wkApply(el); });
+  });
+}
+function wkApply(el){
+  const key=el.dataset.key;
+  if(!key)return;
+  if(wkDragMode==='add'){wkSelected.add(key);el.classList.remove('free','busy');el.classList.add('sel');}
+  else{wkSelected.delete(key);el.classList.remove('sel');el.classList.add('free');}
+  rebuildCartFromGrid();
+}
+document.addEventListener('mouseup',function(){
+  if(!wkDragging)return;
+  wkDragging=false;
+  renderWeekGrid();
+});
+// Les quarts d'heure contigus d'une même journée forment un seul créneau
+function rebuildCartFromGrid(){
+  const byDay={};
+  wkSelected.forEach(function(k){
+    const p=k.split('|'); (byDay[p[0]]=byDay[p[0]]||[]).push(parseInt(p[1],10));
+  });
+  const merged=[];
+  Object.keys(byDay).forEach(function(iso){
+    const mins=byDay[iso].sort(function(a,b){return a-b;});
+    let start=mins[0], prev=mins[0];
+    mins.slice(1).concat([null]).forEach(function(m){
+      if(m===prev+WK_STEP){prev=m;return;}
+      const end=prev+WK_STEP;
+      const d=new Date(iso+'T00:00:00');
+      merged.push({id:'grid|'+iso+'|'+start,dateIso:iso,
+        dayLabel:d.getDate()+' '+MONTHS_LONG[d.getMonth()]+' '+d.getFullYear(),
+        start:hhmm(start),end:hhmm(end),hours:(end-start)/60,
+        source:'grid',rate:Math.round((end-start)/60*45*100)/100});
+      if(m!==null){start=m;prev=m;}
+    });
+  });
+  resaCart=resaCart.filter(function(c){return c.source!=='grid';}).concat(merged);
+  renderCartPanel();
+}
+
 /* ===== Panier multi-créneaux (une réservation = plusieurs créneaux) ===== */
 let resaCart=[];
 function parseTimeRange(str){
@@ -3643,9 +3923,16 @@ function addCustomSlot(){
   renderCartPanel();
 }
 function removeCartItem(id){
+  const item=resaCart.find(function(c){return c.id===id;});
+  if(item&&item.source==='grid'){
+    // libérer les quarts d'heure correspondants
+    const toMin=function(t){const p=t.split(':');return parseInt(p[0],10)*60+parseInt(p[1],10);};
+    for(let m=toMin(item.start);m<toMin(item.end);m+=WK_STEP)wkSelected.delete(item.dateIso+'|'+m);
+  }
   resaCart=resaCart.filter(function(c){return c.id!==id;});
   if(uSelectedDate)selectUserDay(uSelectedDate,parseInt(uSelectedDate.split('-')[2],10));
   renderCartPanel();
+  renderWeekGrid();
 }
 function renderCartPanel(){
   const itemsEl=document.getElementById('cart-items');
@@ -3679,17 +3966,20 @@ function resetSlotsPanel(){
 const origGo = go;
 go = function(n){
   origGo(n);
-  if(n==='select-creneau'){ renderUserCalendar(); renderCartPanel(); }
+  if(n==='select-creneau'){ renderUserCalendar(); renderCartPanel(); renderWeekGrid(); }
   if(n==='planning') renderPlanning();
   if(n==='resa-detail-resp') renderResaDetail();
   if(n==='mes-reservations') renderMesReservations();
   if(n==='resa-detail-user') renderResaDetailUser();
+  if(n==='nouvelle-offre-3') renderApproval();
+  if(n==='nouvelle-offre-4') renderRecurBlocks();
   if(n==='rapport-etudiant') renderRapportEtudiant();
   if(n==='projets-etudiant') renderProjetsEtudiant();
   if(n==='detail-reservation'){ renderReservationRecap(); renderProjets(); }
 };
 function startNewReservation(){
   resaCart=[];
+  if(typeof wkSelected!=='undefined')wkSelected.clear();
   uSelectedDate=null;
   go('select-creneau');
 }
@@ -3785,10 +4075,6 @@ function validateResa(){
       if(errMsg&&msg)errMsg.textContent=msg;
       errEl.style.display='flex';errEl.style.marginTop='8px';
     }
-  }
-  if(!desc||!desc.value.trim()){
-    fail("La description de l'utilisation prévue est requise.");
-    return;
   }
   // Toute réservation doit être imputée : projet de financement ou adresse de facturation
   if(billingType==='projet'&&!selectedProjet){
