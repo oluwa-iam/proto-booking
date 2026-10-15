@@ -11,18 +11,43 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --blue:#003D7C; --blue-h:#002D5C;
-      --teal:#0891B2; --teal-h:#0770A0;
-      --sidebar-bg:#0A1628; --sidebar-border:rgba(255,255,255,0.07);
-      --bg:#F7F7F6; --card:#FFFFFF; --bg2:#F2F2F0; --bg3:#E8E8E6;
-      --info-bg:#E0F2F9; --ok-bg:#EAF3DE; --warn-bg:#FAEEDA; --err-bg:#FCEBEB;
-      --t1:#111111; --t2:#555555; --t3:#999999;
-      --bd:#E2E2DF; --bd2:#C8C8C4;
-      --info:#0770A0; --ok:#27500A; --warn:#633806; --err:#791F1F;
-      --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px;
-      --shadow-sm:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
-      --shadow-md:0 4px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+      /* Jetons repris de udem.css — thème de l'implémentation réelle */
+      --blue:#0057AC; --blue-h:#004A93;
+      --teal:#0057AC; --teal-h:#004A93;
+      --dot:#F04E24;                                  /* repère de menu actif */
+      --sidebar-bg:#0B113A; --sidebar-border:#222A55;
+      --sidebar-fg:#B4B8CC; --sidebar-accent:#1A2152;
+      --bg:#F4F6F9; --card:#FFFFFF; --bg2:#ECEEF3; --bg3:#DCDFE5;
+      --info-bg:#E6EEF7; --ok-bg:#E6F4EA; --warn-bg:#FAEEDA; --err-bg:#FCEBEB;
+      --t1:#0B113A; --t2:#515866; --t3:#767D8C;
+      --bd:#DCDFE5; --bd2:#8A90A0;                    /* bd2 = bordure de champ */
+      --info:#0057AC; --ok:#1D7A4A; --warn:#633806; --err:#B42318;
+      --blue-fg:#FFFFFF; --err-fg:#FFFFFF;   /* texte sur fond primaire / destructif */
+      --r-sm:4px; --r-md:6px; --r-lg:8px; --r-xl:10px;
+      /* « rules rather than shadows » : ombres réduites au minimum */
+      --shadow-sm:none;
+      --shadow-md:0 4px 12px rgba(11,17,58,0.10);
     }
+    /* ===== Mode sombre — jetons de [data-brand="udem"].dark ===== */
+    body.dark{
+      --bg:#0E1330; --card:#151B40; --bg2:#1E2550; --bg3:#262D58;
+      --t1:#E9EBF2; --t2:#A3A8BD; --t3:#8B91A8;
+      --bd:#262D58; --bd2:#6B7290;
+      --blue:#5B9BE0; --blue-h:#7FB2EA; --blue-fg:#0B113A;
+      --teal:#5B9BE0; --teal-h:#7FB2EA;
+      --info:#5B9BE0; --info-bg:#16264D;
+      --ok:#8FD6AD; --ok-bg:#16331F;
+      --warn:#F6DDA8; --warn-bg:#3A2A0E;
+      --err:#EF6A62; --err-bg:#3A1A1A; --err-fg:#1A0606;
+      --sidebar-bg:#080B22; --sidebar-fg:#B4B8CC;
+      --sidebar-accent:#161C45; --sidebar-border:#1B2148;
+      --dot:#FF7A52;
+      --shadow-md:0 4px 12px rgba(0,0,0,0.45);
+    }
+    body.dark .btn.dng{border-color:#6B2B28;}
+    body.dark .tag,body.dark .n-info{border-color:#2A3D6B;}
+    body.dark input,body.dark select,body.dark textarea{color-scheme:dark;}
+
     html,body{height:100%;font-family:'Inter',system-ui,-apple-system,sans-serif;font-size:14px;color:var(--t1);background:var(--bg);-webkit-font-smoothing:antialiased;}
     .num{font-variant-numeric:tabular-nums;}
     .app{display:flex;height:100vh;overflow:hidden;}
@@ -31,33 +56,34 @@
     .content{flex:1;padding:28px;overflow-y:auto;}
     .page{display:none;} .page.active{display:block;}
     .s-logo{padding:18px 16px 16px;border-bottom:1px solid var(--sidebar-border);}
-    .s-logo-t{color:#fff;font-size:13px;font-weight:600;line-height:1.3;letter-spacing:-0.01em;}
-    .s-logo-s{color:rgba(255,255,255,0.4);font-size:11px;margin-top:2px;}
+    .s-logo-t{color:#fff;font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-0.01em;font-family:Georgia,'Times New Roman',serif;}
+    .s-logo-s{color:var(--sidebar-fg);font-size:11.5px;margin-top:3px;}
     .role-sw{margin:12px 12px 4px;background:rgba(255,255,255,0.06);border-radius:var(--r-md);padding:3px;display:flex;gap:3px;border:1px solid rgba(255,255,255,0.08);}
     .role-btn{flex:1;padding:5px 4px;border:none;border-radius:6px;font-size:11px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.45);font-family:'Inter',inherit;transition:all .15s;font-weight:500;}
-    .role-btn.on{background:var(--teal);color:#fff;font-weight:600;box-shadow:0 1px 4px rgba(8,145,178,0.4);}
+    .role-btn.on{background:var(--blue);color:var(--blue-fg);font-weight:600;}
     .s-sec{padding:8px 0;}
-    .s-lbl{padding:8px 16px 4px;font-size:10px;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:.08em;font-weight:600;}
-    .s-item{display:flex;align-items:center;gap:9px;padding:8px 14px 8px 16px;color:rgba(255,255,255,0.6);cursor:pointer;font-size:13px;border-left:2px solid transparent;transition:all .15s;user-select:none;font-weight:400;margin:1px 0;}
-    .s-item:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.9);}
-    .s-item.on{background:rgba(8,145,178,0.12);color:#fff;border-left-color:var(--teal);font-weight:500;}
+    .s-lbl{padding:10px 22px 6px;font-size:10px;color:var(--sidebar-fg);opacity:.7;text-transform:uppercase;letter-spacing:.1em;font-weight:600;}
+    .s-item{display:flex;align-items:center;gap:10px;padding:9px 12px;color:var(--sidebar-fg);cursor:pointer;font-size:13px;border-radius:var(--r-md);transition:all .15s;user-select:none;font-weight:500;margin:2px 10px;position:relative;}
+    .s-item:hover{background:var(--sidebar-accent);color:#fff;}
+    .s-item.on{background:var(--sidebar-accent);color:#fff;font-weight:600;}
+    .s-item.on::before{content:'';position:absolute;left:-5px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(--dot);}
     .s-item i{font-size:16px;opacity:0.8;}
     .s-item.on i{opacity:1;}
     .s-user{margin-top:auto;padding:14px 16px;border-top:1px solid var(--sidebar-border);display:flex;align-items:center;gap:10px;}
-    .av{width:32px;height:32px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;flex-shrink:0;box-shadow:0 0 0 2px rgba(8,145,178,0.3);}
-    .topbar{background:var(--card);padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--bd);box-shadow:var(--shadow-sm);}
-    .topbar-t{color:var(--t1);font-size:14px;font-weight:600;letter-spacing:-0.01em;}
+    .av{width:32px;height:32px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;flex-shrink:0;box-shadow:0 0 0 2px rgba(0,87,172,0.35);}
+    .topbar{background:var(--card);padding:0 28px;height:58px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:1px solid var(--bd);}
+    .topbar-t{color:var(--t1);font-size:15px;font-weight:700;letter-spacing:-0.015em;}
     .topbar-r{display:flex;align-items:center;gap:10px;color:var(--t2);font-size:12px;cursor:pointer;padding:6px 10px;border-radius:var(--r-md);transition:all .15s;border:1px solid transparent;}
     .topbar-r:hover{color:var(--t1);background:var(--bg2);border-color:var(--bd);}
     .ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:16px;}
     .pt{font-size:21px;font-weight:700;letter-spacing:-0.02em;} .ps{font-size:13px;color:var(--t2);margin-top:4px;}
     .divider{height:1px;background:var(--bd);margin:14px 0;}
-    .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r-md);font-size:13px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--t1);font-family:'Inter',inherit;font-weight:500;transition:all .15s;white-space:nowrap;letter-spacing:-0.01em;}
+    .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:var(--r-md);font-size:13px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--t1);font-family:'Inter',inherit;font-weight:500;transition:all .15s;white-space:nowrap;letter-spacing:-0.01em;}
     .btn:hover{background:var(--bg2);border-color:var(--bd2);}
     .btn:active{transform:scale(.98);}
-    .btn.pri{background:var(--teal);color:#fff;border-color:var(--teal);box-shadow:0 1px 4px rgba(8,145,178,0.3);}
-    .btn.pri:hover{background:var(--teal-h);border-color:var(--teal-h);box-shadow:0 2px 8px rgba(8,145,178,0.35);}
-    .btn.dng{background:var(--err-bg);color:var(--err);border-color:#F09595;}
+    .btn.pri{background:var(--blue);color:var(--blue-fg);border-color:var(--blue);font-weight:600;}
+    .btn.pri:hover{background:var(--blue-h);border-color:var(--blue-h);}
+    .btn.dng{background:var(--err-bg);color:var(--err);border-color:var(--err);}
     .btn.dng:hover{background:#F7C1C1;}
     .btn.sm{padding:5px 10px;font-size:12px;}
     .btn.ghost{border-color:transparent;background:transparent;}
@@ -69,7 +95,7 @@
     .b-info{background:var(--info-bg);color:var(--info);}
     .b-neu{background:var(--bg2);color:var(--t2);border:1px solid var(--bd);}
     .b-err{background:var(--err-bg);color:var(--err);}
-    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-xl);padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow-sm);}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-xl);padding:22px 24px;margin-bottom:14px;box-shadow:var(--shadow-sm);}
     .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:22px;}
     .oc{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-xl);padding:18px 20px;cursor:pointer;transition:border-color .15s,box-shadow .15s;box-shadow:var(--shadow-sm);}
     .oc:hover{border-color:var(--teal);box-shadow:var(--shadow-md);}
@@ -83,21 +109,34 @@
     .stat-l{font-size:11px;color:var(--t2);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;}
     .stat-v{font-size:26px;font-weight:700;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;}
     .fg{margin-bottom:16px;}
-    .fl{display:block;font-size:11px;font-weight:600;color:var(--t2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
-    .fi,.fs,textarea.fi{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:var(--r-md);font-size:13px;background:var(--card);color:var(--t1);font-family:inherit;transition:border-color .15s;}
-    .fi:focus,.fs:focus,textarea.fi:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,61,124,.08);}
+    .fl{display:block;font-size:10.5px;font-weight:600;color:var(--t2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;}
+    .fi,.fs,textarea.fi{width:100%;padding:11px 13px;border:1px solid var(--bd2);border-radius:var(--r-md);font-size:13.5px;line-height:1.35;background:var(--card);color:var(--t1);font-family:inherit;transition:border-color .15s,box-shadow .15s;}
+    /* Même hauteur pour les champs et les listes : on neutralise le rendu natif du select */
+    .fi,.fs{height:42px;}
+    textarea.fi{height:auto;}
+    .fs{
+      -webkit-appearance:none;-moz-appearance:none;appearance:none;
+      padding-right:34px;min-width:200px;cursor:pointer;
+      background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23515866' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 12px center;background-size:12px;
+    }
+    .fs::-ms-expand{display:none;}
+    body.dark .fs{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A3A8BD' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");}
+    .fi::placeholder,textarea.fi::placeholder{color:var(--t3);}
+    .fi:focus,.fs:focus,textarea.fi:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,87,172,.18);}
     textarea.fi{resize:vertical;}
     .fr{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
     .fi.err{border-color:#E24B4A;} .fs.err{border-color:#E24B4A;} .err-msg{font-size:11px;color:var(--err);margin-top:4px;}
     .stepper{display:flex;margin-bottom:24px;border-bottom:1px solid var(--bd);}
-    .step{display:flex;align-items:center;gap:8px;padding:10px 16px;font-size:12px;color:var(--t3);flex:1;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500;}
+    .step{display:flex;align-items:center;gap:9px;padding:12px 16px;font-size:12.5px;color:var(--t3);flex:1;border-bottom:2.5px solid transparent;margin-bottom:-1px;font-weight:500;}
     .step.on{color:var(--blue);border-bottom-color:var(--blue);}
     .step.done{color:var(--ok);border-bottom-color:var(--ok);}
-    .sn{width:22px;height:22px;border-radius:50%;background:var(--bg2);border:1px solid var(--bd);color:var(--t3);font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
-    .step.on .sn{background:var(--blue);color:#fff;border-color:var(--blue);}
+    .sn{width:26px;height:26px;border-radius:50%;background:var(--card);border:1.5px solid var(--bd2);color:var(--t3);font-size:11.5px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+    .step.on{font-weight:600;}
+    .step.on .sn{background:var(--blue);color:var(--blue-fg);border-color:var(--blue);}
     .step.done .sn{background:var(--ok);color:#fff;border-color:var(--ok);font-size:13px;}
     .tags{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px;border:1px solid var(--bd);border-radius:var(--r-md);min-height:38px;background:var(--card);}
-    .tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;background:var(--info-bg);border:1px solid #B5D4F4;border-radius:var(--r-sm);font-size:12px;color:var(--info);}
+    .tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:var(--info-bg);border:1px solid #C2D6EB;border-radius:20px;font-size:12px;color:var(--info);}
     .tag button{background:none;border:none;cursor:pointer;color:#378ADD;font-size:15px;padding:0;line-height:1;}
     .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px;}
     .cal-h{text-align:center;font-size:10px;color:var(--t3);padding:4px;font-weight:600;text-transform:uppercase;}
@@ -127,10 +166,10 @@
     .rc-title{font-size:14px;font-weight:600;margin-bottom:3px;}
     .rc-meta{font-size:12px;color:var(--t2);margin-bottom:9px;line-height:1.6;}
     .slots{display:flex;gap:6px;flex-wrap:wrap;}
-    .chip{padding:4px 10px;background:var(--info-bg);color:var(--info);border-radius:var(--r-sm);font-size:12px;cursor:pointer;border:1px solid #B5D4F4;transition:all .15s;font-weight:500;}
+    .chip{padding:4px 10px;background:var(--info-bg);color:var(--info);border-radius:var(--r-sm);font-size:12px;cursor:pointer;border:1px solid #C2D6EB;transition:all .15s;font-weight:500;}
     .chip:hover,.chip.on{background:var(--teal);color:#fff;border-color:var(--teal);}
     .notice{padding:10px 14px;border-radius:var(--r-md);font-size:12px;display:flex;gap:8px;align-items:flex-start;margin-bottom:14px;border:1px solid;}
-    .n-info{background:var(--info-bg);color:var(--info);border-color:#B5D4F4;}
+    .n-info{background:var(--info-bg);color:var(--info);border-color:#C2D6EB;}
     .n-warn{background:var(--warn-bg);color:var(--warn);border-color:#FAC775;}
     .n-ok{background:var(--ok-bg);color:var(--ok);border-color:#C0DD97;}
     .n-err{background:var(--err-bg);color:var(--err);border-color:#F09595;}
@@ -155,7 +194,7 @@
     .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);}
     .login-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-xl);padding:40px 36px;width:400px;box-shadow:var(--shadow-md);}
     .mb-bg{background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;padding:24px;min-height:400px;}
-    .modal{background:var(--card);border-radius:var(--r-lg);padding:24px;width:100%;max-width:440px;border:1px solid var(--bd);}
+    .modal{background:var(--card);border-radius:var(--r-lg);padding:24px;width:100%;max-width:540px;border:1px solid var(--bd);}
     .modal-t{font-size:16px;font-weight:600;margin-bottom:4px;}
     .modal-s{font-size:13px;color:var(--t2);margin-bottom:18px;}
     .pl-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);}
@@ -169,14 +208,14 @@
     .rri{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd);}
     .rri:last-child{border-bottom:none;}
     .fc{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
-    .fchip{padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--t2);transition:all .15s;font-weight:500;}
-    .fchip.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+    .fchip{padding:6px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--t2);transition:all .15s;font-weight:500;}
+    .fchip.on{background:var(--blue);color:var(--blue-fg);border-color:var(--blue);}
     .fchip:hover:not(.on){background:var(--bg2);border-color:var(--bd2);}
 
     .day-btn{padding:5px 10px;border-radius:var(--r-sm);font-size:12px;cursor:pointer;background:var(--card);border:1px solid var(--bd);color:var(--t3);user-select:none;transition:all .15s;}
     .day-btn.on{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600;}
     .cal-d.available{background:var(--info-bg);color:var(--info);font-weight:500;cursor:pointer;}
-    .cal-d.available:hover{background:#B5D4F4;}
+    .cal-d.available:hover{background:#C2D6EB;}
     .cal-d.blocked-manual{background:var(--warn-bg);color:var(--warn);cursor:pointer;font-weight:500;}
     .cal-d.blocked-manual:hover{background:#FAC775;}
     .cal-d.unavailable{background:var(--bg3);color:var(--t3);cursor:default;}
@@ -223,7 +262,7 @@
     .rie-tab{padding:10px 16px;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;}
     .rie-tab.on{color:var(--rn);border-bottom-color:var(--rn);background:#F0F5FB;border-radius:6px 6px 0 0;}
     .rie-h2{font-family:Georgia,serif;font-size:22px;font-weight:700;color:#0A1628;margin:18px 0 12px;}
-    .rie-booking-cta{border:1px solid #B5D4F4;background:#F0F9FC;border-radius:var(--r-lg);padding:20px 22px;margin-top:6px;}
+    .rie-booking-cta{border:1px solid #C2D6EB;background:var(--info-bg);border-radius:var(--r-lg);padding:20px 22px;margin-top:6px;}
     .rie-pill-tab{border:1px solid var(--bd);border-radius:20px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--t2);background:#fff;display:inline-flex;align-items:center;}
     .rie-pill-tab.on{background:var(--rn);color:#fff;border-color:var(--rn);}
     .rie-availbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
@@ -329,13 +368,13 @@
     <div style="font-size:13px;color:var(--t2);margin-top:5px">Deux points d'entrée, une seule expérience : découvrez un équipement dans le RIÉ, réservez-le dans Booking.</div>
   </div>
   <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center">
-    <div onclick="showRie()" style="cursor:pointer;width:300px;background:#fff;border:1px solid var(--bd);border-radius:var(--r-xl);padding:28px 26px;box-shadow:var(--shadow-sm);transition:all .15s" onmouseover="this.style.borderColor='#003D7C';this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.borderColor='var(--bd)';this.style.boxShadow='var(--shadow-sm)'">
+    <div onclick="showRie()" data-surface style="cursor:pointer;width:300px;background:#fff;border:1px solid var(--bd);border-radius:var(--r-xl);padding:28px 26px;box-shadow:var(--shadow-sm);transition:all .15s" onmouseover="this.style.borderColor='#003D7C';this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.borderColor='var(--bd)';this.style.boxShadow='var(--shadow-sm)'">
       <div style="width:46px;height:46px;border-radius:12px;background:#E7EFF8;display:flex;align-items:center;justify-content:center;margin-bottom:16px"><i class="ti ti-microscope" style="font-size:22px;color:#003D7C"></i></div>
       <div style="font-size:16px;font-weight:700;color:#0A1628;margin-bottom:6px">RIÉ — Découvrabilité</div>
       <div style="font-size:12.5px;color:var(--t2);line-height:1.6;margin-bottom:16px">Explorez le registre des infrastructures et équipements, consultez leur disponibilité et rejoignez Booking pour réserver.</div>
       <div style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#003D7C">Explorer le RIÉ <i class="ti ti-arrow-right"></i></div>
     </div>
-    <div onclick="showLoginFromLanding()" style="cursor:pointer;width:300px;background:#fff;border:1px solid var(--bd);border-radius:var(--r-xl);padding:28px 26px;box-shadow:var(--shadow-sm);transition:all .15s" onmouseover="this.style.borderColor='var(--teal)';this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.borderColor='var(--bd)';this.style.boxShadow='var(--shadow-sm)'">
+    <div onclick="showLoginFromLanding()" data-surface style="cursor:pointer;width:300px;background:#fff;border:1px solid var(--bd);border-radius:var(--r-xl);padding:28px 26px;box-shadow:var(--shadow-sm);transition:all .15s" onmouseover="this.style.borderColor='var(--teal)';this.style.boxShadow='var(--shadow-md)'" onmouseout="this.style.borderColor='var(--bd)';this.style.boxShadow='var(--shadow-sm)'">
       <div style="width:46px;height:46px;border-radius:12px;background:var(--info-bg);display:flex;align-items:center;justify-content:center;margin-bottom:16px"><i class="ti ti-calendar-check" style="font-size:22px;color:var(--teal)"></i></div>
       <div style="font-size:16px;font-weight:700;color:#0A1628;margin-bottom:6px">Booking — Réservation</div>
       <div style="font-size:12.5px;color:var(--t2);line-height:1.6;margin-bottom:16px">Connectez-vous pour créer des offres de service, gérer vos réservations ou réserver un équipement.</div>
@@ -350,16 +389,16 @@
   <div class="login-card">
     <div style="text-align:center;margin-bottom:28px">
       <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto;display:block">
-        <rect width="56" height="56" rx="14" fill="#0A1628"/>
-        <rect x="14" y="12" width="28" height="32" rx="5" stroke="#0891B2" stroke-width="2"/>
-        <line x1="14" y1="22" x2="42" y2="22" stroke="#0891B2" stroke-width="2"/>
-        <line x1="22" y1="12" x2="22" y2="18" stroke="#0891B2" stroke-width="2" stroke-linecap="round"/>
-        <line x1="34" y1="12" x2="34" y2="18" stroke="#0891B2" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="22" cy="30" r="2" fill="#0891B2"/>
+        <rect width="56" height="56" rx="14" fill="#0B113A"/>
+        <rect x="14" y="12" width="28" height="32" rx="5" stroke="#0057AC" stroke-width="2"/>
+        <line x1="14" y1="22" x2="42" y2="22" stroke="#0057AC" stroke-width="2"/>
+        <line x1="22" y1="12" x2="22" y2="18" stroke="#0057AC" stroke-width="2" stroke-linecap="round"/>
+        <line x1="34" y1="12" x2="34" y2="18" stroke="#0057AC" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="22" cy="30" r="2" fill="#0057AC"/>
         <circle cx="28" cy="30" r="2" fill="white" fill-opacity="0.4"/>
-        <circle cx="34" cy="30" r="2" fill="#0891B2" fill-opacity="0.6"/>
-        <circle cx="22" cy="37" r="2" fill="#0891B2" fill-opacity="0.6"/>
-        <circle cx="28" cy="37" r="2" fill="#0891B2"/>
+        <circle cx="34" cy="30" r="2" fill="#0057AC" fill-opacity="0.6"/>
+        <circle cx="22" cy="37" r="2" fill="#0057AC" fill-opacity="0.6"/>
+        <circle cx="28" cy="37" r="2" fill="#0057AC"/>
         <circle cx="34" cy="37" r="2" fill="white" fill-opacity="0.3"/>
       </svg>
       <div style="font-size:18px;font-weight:700;color:var(--t1);margin-top:14px;letter-spacing:-0.02em">Service de réservation</div>
@@ -539,7 +578,7 @@
 <!-- ONBOARDING -->
 <div id="screen-onboarding" style="display:none">
 <div class="login-wrap">
-  <div class="login-card" style="max-width:460px;width:460px">
+  <div class="login-card" style="max-width:560px;width:460px">
     <div style="text-align:center;margin-bottom:24px">
       <div style="width:48px;height:48px;background:var(--teal);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto">
         <i class="ti ti-user-circle" style="font-size:24px;color:#fff"></i>
@@ -664,16 +703,16 @@
   <div class="sidebar">
     <div class="s-logo" style="display:flex;align-items:center;gap:11px">
       <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="34" height="34" rx="9" fill="#0891B2" fill-opacity="0.18"/>
-        <rect x="9" y="8" width="16" height="18" rx="3" stroke="#0891B2" stroke-width="1.5"/>
-        <line x1="9" y1="13" x2="25" y2="13" stroke="#0891B2" stroke-width="1.5"/>
-        <line x1="13" y1="8" x2="13" y2="11" stroke="#0891B2" stroke-width="1.5" stroke-linecap="round"/>
-        <line x1="21" y1="8" x2="21" y2="11" stroke="#0891B2" stroke-width="1.5" stroke-linecap="round"/>
-        <circle cx="14" cy="18" r="1.2" fill="#0891B2"/>
+        <rect width="34" height="34" rx="9" fill="#0057AC" fill-opacity="0.18"/>
+        <rect x="9" y="8" width="16" height="18" rx="3" stroke="#0057AC" stroke-width="1.5"/>
+        <line x1="9" y1="13" x2="25" y2="13" stroke="#0057AC" stroke-width="1.5"/>
+        <line x1="13" y1="8" x2="13" y2="11" stroke="#0057AC" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="21" y1="8" x2="21" y2="11" stroke="#0057AC" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="14" cy="18" r="1.2" fill="#0057AC"/>
         <circle cx="17" cy="18" r="1.2" fill="white" fill-opacity="0.5"/>
-        <circle cx="20" cy="18" r="1.2" fill="#0891B2" fill-opacity="0.5"/>
-        <circle cx="14" cy="22" r="1.2" fill="#0891B2" fill-opacity="0.7"/>
-        <circle cx="17" cy="22" r="1.2" fill="#0891B2"/>
+        <circle cx="20" cy="18" r="1.2" fill="#0057AC" fill-opacity="0.5"/>
+        <circle cx="14" cy="22" r="1.2" fill="#0057AC" fill-opacity="0.7"/>
+        <circle cx="17" cy="22" r="1.2" fill="#0057AC"/>
         <circle cx="20" cy="22" r="1.2" fill="white" fill-opacity="0.3"/>
       </svg>
       <div><div class="s-logo-t">Service de réservation</div><div class="s-logo-s">Infrastructures et équipements</div></div>
@@ -715,15 +754,15 @@
             <button class="btn ghost sm" onclick="go('preferences');toggleNotifs()" style="font-size:11px"><i class="ti ti-settings"></i>Préférences</button>
           </div>
           <div style="max-height:320px;overflow-y:auto">
-            <div style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:#F0F9FC">
+            <div style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:var(--info-bg)">
               <i class="ti ti-calendar-check" style="color:var(--info);font-size:16px;margin-top:1px"></i>
               <div><div style="font-size:12px;font-weight:500">Réservation confirmée</div><div style="font-size:11px;color:var(--t2)">Karim Belkacem · Leica SP8 · Mar 11 juin</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Il y a 12 min</div></div>
             </div>
-            <div style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:#F0F9FC">
+            <div style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:var(--info-bg)">
               <i class="ti ti-clock-hour-4" style="color:var(--warn);font-size:16px;margin-top:1px"></i>
               <div><div style="font-size:12px;font-weight:500">Demande en attente</div><div style="font-size:11px;color:var(--t2)">1 réservation hors fenêtre à approuver</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Il y a 2h</div></div>
             </div>
-            <div style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:#F0F9FC">
+            <div style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:var(--info-bg)">
               <i class="ti ti-user-check" style="color:var(--ok);font-size:16px;margin-top:1px"></i>
               <div><div style="font-size:12px;font-weight:500">Nouvel étudiant à autoriser</div><div style="font-size:11px;color:var(--t2)">Demande de rattachement reçue</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Hier</div></div>
             </div>
@@ -733,6 +772,7 @@
             </div>
           </div>
         </div>
+        <div class="topbar-r" onclick="toggleTheme()" title="Basculer clair / sombre"><i class="ti ti-moon" id="theme-icon" style="color:var(--teal)"></i></div>
         <div class="topbar-r" onclick="logout()"><i class="ti ti-external-link" style="color:var(--teal)"></i><span>Retour au RIÉ</span></div>
       </div>
     </div>
@@ -1067,21 +1107,14 @@
         <button class="btn ghost sm" onclick="go('detail-formation')" style="font-size:11px">Voir l'offre <i class="ti ti-arrow-right"></i></button>
       </div>
     </div>
-    <div class="fg"><label class="fl">Groupes d'accès autorisés</label><div class="tags"><div class="tag">Chercheurs UdeM<button>×</button></div><div class="tag">Étudiants gradués<button>×</button></div><div class="tag">Partenaires RQCHP<button>×</button></div></div></div>
     <div class="divider"></div>
-    <div style="font-size:13px;font-weight:600;margin-bottom:12px">Fenêtre de réservation</div>
-    <div class="fr"><div class="fg"><label class="fl">Visibilité à l'avance</label><select class="fs"><option>2 semaines</option><option selected>1 mois</option><option>2 mois</option><option>Personnalisé</option></select></div><div class="fg"><label class="fl">Délai d'annulation minimum</label><select class="fs"><option>12h</option><option selected>24h</option><option>48h</option><option>72h</option></select></div></div>
-    <div class="notice n-info"><i class="ti ti-info-circle"></i><span>Les réservations au-delà de la fenêtre d'1 mois seront marquées <strong>«&nbsp;en attente de confirmation&nbsp;»</strong> et devront être approuvées manuellement.</span></div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:2px">Accès et tarification</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Chaque groupe autorisé voit l'offre et paie le tarif que vous lui attribuez. Pas de groupe, pas d'accès.</div>
 
-    <div class="divider"></div>
-    <div style="font-size:13px;font-weight:600;margin-bottom:2px">Tarification</div>
-    <div style="font-size:12px;color:var(--t2);margin-bottom:16px">Définissez un tarif de base, puis des réductions optionnelles selon les plages horaires ou les groupes d'usagers.</div>
-
-    <!-- Tarif de base -->
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:18px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;max-width:520px">
       <div class="fg" style="margin-bottom:0">
         <label class="fl">Type de tarification</label>
-        <select class="fs" id="tarif-type" onchange="toggleTarifFields()">
+        <select class="fs" id="tarif-type" onchange="onTarifTypeChange()">
           <option value="horaire" selected>À l'heure</option>
           <option value="session">Par session</option>
           <option value="demi">Demi-journée / Journée</option>
@@ -1089,15 +1122,8 @@
         </select>
       </div>
       <div class="fg" style="margin-bottom:0">
-        <label class="fl">Tarif de base</label>
-        <div style="position:relative">
-          <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:13px;pointer-events:none">$</span>
-          <input class="fi num" type="number" id="tarif-base" value="75" min="0" step="0.01" style="padding-left:24px" oninput="refreshPreview()">
-        </div>
-      </div>
-      <div class="fg" style="margin-bottom:0">
         <label class="fl">Unité</label>
-        <select class="fs" id="tarif-unit">
+        <select class="fs" id="tarif-unit" onchange="renderGroupes()">
           <option selected>/ heure</option>
           <option>/ session</option>
           <option>/ demi-journée</option>
@@ -1106,103 +1132,83 @@
       </div>
     </div>
 
-    <!-- Tarification avancée -->
+    <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-lg);padding:14px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:10px"><i class="ti ti-users" style="vertical-align:-2px;color:var(--teal)"></i> Ajouter un groupe autorisé</div>
+      <div style="display:grid;grid-template-columns:1fr 150px auto;gap:10px;align-items:end">
+        <div class="fg" style="margin-bottom:0">
+          <label class="fl" style="font-size:10px">Groupe</label>
+          <select class="fs" id="groupe-add">
+            <option value="">Sélectionner…</option>
+            <option>Chercheurs UdeM</option>
+            <option>Étudiants gradués</option>
+            <option>Partenaires RQCHP</option>
+            <option>Stagiaires postdoctoraux</option>
+            <option>Partenaires externes</option>
+            <option>Entreprises privées</option>
+          </select>
+        </div>
+        <div class="fg" id="groupe-add-prix-wrap" style="margin-bottom:0">
+          <label class="fl" style="font-size:10px">Tarif <span id="groupe-add-unit" style="color:var(--t3)">/ heure</span></label>
+          <div style="position:relative">
+            <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:12px;pointer-events:none">$</span>
+            <input class="fi num" type="number" id="groupe-add-prix" min="0" step="0.01" placeholder="0,00" style="padding-left:22px">
+          </div>
+        </div>
+        <button class="btn pri sm" onclick="addGroupe()" style="margin-bottom:0"><i class="ti ti-plus"></i>Ajouter</button>
+      </div>
+      <div id="groupe-add-err" style="display:none;font-size:11px;color:var(--err);margin-top:7px"></div>
+    </div>
+
+    <div id="groupes-list"></div>
+
+    <div class="divider"></div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:2px">Réductions</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:14px">Appliquées par-dessus le tarif de chaque groupe.</div>
+
+    <!-- Réductions ciblées -->
+    <div id="reduc-list"></div>
+
     <div style="margin-bottom:14px">
-      <button type="button" class="btn sm" id="btn-tarif-avance" onclick="toggleTarifAvance()" style="gap:6px">
-        <i class="ti ti-settings" style="color:var(--teal)"></i>Tarification avancée
-        <i class="ti ti-chevron-down" id="icon-tarif-avance" style="font-size:12px;color:var(--t3);transition:transform .2s"></i>
-      </button>
-      <span style="font-size:11px;color:var(--t3);margin-left:10px">Réductions par plage horaire ou par groupe d'usagers</span>
+      <button class="btn sm" id="btn-reduc-form" onclick="toggleReducForm()"><i class="ti ti-plus" style="color:var(--teal)"></i>Ajouter une réduction</button>
     </div>
-    <!-- Réductions -->
-    <div id="reductions-wrap" style="display:none">
-      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px">
 
-        <!-- Réductions horaires -->
-        <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-lg);padding:14px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <div>
-              <div style="font-size:12px;font-weight:600;color:var(--t1)"><i class="ti ti-clock" style="vertical-align:-2px;color:var(--teal)"></i> Réductions horaires</div>
-              <div style="font-size:11px;color:var(--t3);margin-top:2px">Moins cher sur certaines plages</div>
-            </div>
-            <button class="btn sm" onclick="addReductionHoraire()" style="font-size:11px;padding:4px 8px"><i class="ti ti-plus"></i>Ajouter</button>
-          </div>
-          <div id="reductions-horaires-list">
-            <div class="reduc-row" style="display:grid;grid-template-columns:1fr 1fr 80px auto;gap:8px;align-items:end;margin-bottom:8px">
-              <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">De</label><input class="fi" type="time" value="18:00" oninput="refreshPreview()"></div>
-              <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">À</label><input class="fi" type="time" value="21:00" oninput="refreshPreview()"></div>
-              <div class="fg" style="margin-bottom:0">
-                <label class="fl" style="font-size:10px">Réduction</label>
-                <div style="position:relative">
-                  <input class="fi" type="number" value="20" min="1" max="99" style="padding-right:22px" oninput="refreshPreview()">
-                  <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:12px;pointer-events:none">%</span>
-                </div>
-              </div>
-              <button class="btn sm ghost" onclick="removeReduc(this)" style="padding:8px;margin-bottom:0"><i class="ti ti-x" style="color:var(--err)"></i></button>
-            </div>
-          </div>
-          <div id="reductions-horaires-empty" style="display:none;font-size:11px;color:var(--t3);padding:4px 0">Tarif de base appliqué à toutes les heures.</div>
-        </div>
-
-        <!-- Réductions groupes -->
-        <div style="background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-lg);padding:14px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <div>
-              <div style="font-size:12px;font-weight:600;color:var(--t1)"><i class="ti ti-users" style="vertical-align:-2px;color:var(--teal)"></i> Réductions par groupe</div>
-              <div style="font-size:11px;color:var(--t3);margin-top:2px">Moins cher pour certains usagers</div>
-            </div>
-            <button class="btn sm" onclick="addReductionGroupe()" style="font-size:11px;padding:4px 8px"><i class="ti ti-plus"></i>Ajouter</button>
-          </div>
-          <div id="reductions-groupes-list">
-            <div class="reduc-row" style="display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:end;margin-bottom:8px">
-              <div class="fg" style="margin-bottom:0">
-                <label class="fl" style="font-size:10px">Groupe</label>
-                <select class="fs" oninput="refreshPreview()">
-                  <option>Même département</option>
-                  <option>Étudiants gradués</option>
-                  <option>Chercheurs UdeM</option>
-                  <option>Partenaires externes</option>
-                </select>
-              </div>
-              <div class="fg" style="margin-bottom:0">
-                <label class="fl" style="font-size:10px">Réduction</label>
-                <div style="position:relative">
-                  <input class="fi" type="number" value="30" min="1" max="99" style="padding-right:22px" oninput="refreshPreview()">
-                  <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:12px;pointer-events:none">%</span>
-                </div>
-              </div>
-              <button class="btn sm ghost" onclick="removeReduc(this)" style="padding:8px;margin-bottom:0"><i class="ti ti-x" style="color:var(--err)"></i></button>
-            </div>
-          </div>
-          <div id="reductions-groupes-empty" style="display:none;font-size:11px;color:var(--t3);padding:4px 0">Tarif de base appliqué à tous les groupes.</div>
-        </div>
+    <div id="reduc-form" style="display:none;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-lg);padding:14px;margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--t1);margin-bottom:12px"><i class="ti ti-tag" style="vertical-align:-2px;color:var(--teal)"></i> Nouvelle réduction</div>
+      <div style="display:grid;grid-template-columns:1.3fr 100px 100px 90px;gap:10px;margin-bottom:12px">
+        <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">Libellé</label>
+          <input class="fi" id="rd-label" placeholder="Ex. Soirée"></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">De</label>
+          <input class="fi" type="time" id="rd-start" value="18:00"></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">À</label>
+          <input class="fi" type="time" id="rd-end" value="21:00"></div>
+        <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">Réduction</label>
+          <div style="position:relative"><input class="fi num" type="number" id="rd-pct" min="1" max="99" value="20" style="padding-right:20px">
+          <span style="position:absolute;right:7px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:11px;pointer-events:none">%</span></div></div>
       </div>
-
-      <!-- Aperçu dynamique -->
-      <div style="background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);padding:14px" id="tarif-preview">
-        <div style="font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Aperçu tarifaire</div>
-        <div id="tarif-preview-rows">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-md);margin-bottom:6px;font-size:12px">
-            <span>Tarif standard <span style="color:var(--t3)">(toutes plages, tous groupes)</span></span>
-            <span class="num" style="font-weight:700">75,00 $ / heure</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#F0F9FC;border:1px solid var(--teal);border-radius:var(--r-md);margin-bottom:6px;font-size:12px">
-            <span style="color:var(--teal)"><i class="ti ti-clock" style="vertical-align:-2px"></i> 18h00–21h00 <span style="color:var(--t2)">· −20%</span></span>
-            <span class="num" style="font-weight:700;color:var(--teal)">60,00 $ / heure</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#F0F9FC;border:1px solid var(--teal);border-radius:var(--r-md);margin-bottom:6px;font-size:12px">
-            <span style="color:var(--teal)"><i class="ti ti-users" style="vertical-align:-2px"></i> Même département <span style="color:var(--t2)">· −30%</span></span>
-            <span class="num" style="font-weight:700;color:var(--teal)">52,50 $ / heure</span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#EAF6FA;border:1px solid #7DCCE8;border-radius:var(--r-md);font-size:12px">
-            <span style="color:#0770A0"><i class="ti ti-sparkles" style="vertical-align:-2px"></i> Même département · 18h–21h <span style="color:var(--t2)">· −20% −30%</span></span>
-            <span class="num" style="font-weight:700;color:#0770A0">42,00 $ / heure</span>
-          </div>
-        </div>
+      <div class="fg" style="margin-bottom:0">
+        <label class="fl" style="font-size:10px">Groupes concernés</label>
+        <div id="rd-groupes" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"></div>
+      </div>
+      <div id="rd-err" style="display:none;font-size:11px;color:var(--err);margin-top:8px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button class="btn sm" onclick="toggleReducForm()">Annuler</button>
+        <button class="btn sm pri" onclick="addReduc()"><i class="ti ti-check"></i>Ajouter la réduction</button>
       </div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;margin-top:4px"><button class="btn" onclick="go('nouvelle-offre-2')"><i class="ti ti-arrow-left"></i> Retour</button><button class="btn" onclick="saveDraft()"><i class="ti ti-device-floppy" style="color:var(--teal)"></i>Sauvegarder le brouillon</button><button class="btn pri" onclick="go('nouvelle-offre-4')">Continuer <i class="ti ti-arrow-right"></i></button></div>
+    <!-- Aperçu -->
+    <div style="border:1px solid #C2D6EB;background:var(--info-bg);border-radius:var(--r-lg);padding:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--info);margin-bottom:2px">Aperçu des tarifs appliqués</div>
+      <div style="font-size:11px;color:var(--t2);margin-bottom:10px">Ce que paiera chaque groupe, réductions comprises.</div>
+      <div id="tarif-preview-rows"></div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:12px">Fenêtre de réservation</div>
+    <div class="fr"><div class="fg"><label class="fl">Visibilité à l'avance</label><select class="fs"><option>2 semaines</option><option selected>1 mois</option><option>2 mois</option><option>Personnalisé</option></select></div><div class="fg"><label class="fl">Délai d'annulation minimum</label><select class="fs"><option>12h</option><option selected>24h</option><option>48h</option><option>72h</option></select></div></div>
+    <div class="notice n-info"><i class="ti ti-info-circle"></i><span>Les réservations au-delà de la fenêtre d'1 mois seront marquées <strong>«&nbsp;en attente de confirmation&nbsp;»</strong> et devront être approuvées manuellement.</span></div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="btn" onclick="go('nouvelle-offre-2')"><i class="ti ti-arrow-left"></i> Retour</button><button class="btn" onclick="saveDraft()"><i class="ti ti-device-floppy" style="color:var(--teal)"></i>Sauvegarder le brouillon</button><button class="btn pri" onclick="go('nouvelle-offre-4')">Continuer <i class="ti ti-arrow-right"></i></button></div>
   </div>
 </div>
 
@@ -1297,7 +1303,7 @@
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div style="font-size:14px;font-weight:600">Ajustements — cliquez sur un jour pour le bloquer ou le débloquer</div>
       <div style="display:flex;gap:10px;font-size:11px;color:var(--t2)">
-        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--info-bg);border:1px solid #B5D4F4;display:inline-block"></span>Disponible</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--info-bg);border:1px solid #C2D6EB;display:inline-block"></span>Disponible</span>
         <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--warn-bg);border:1px solid #FAC775;display:inline-block"></span>Bloqué</span>
         <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--bg3);border:1px solid var(--bd);display:inline-block"></span>Non disponible</span>
       </div>
@@ -1453,9 +1459,9 @@
       <div class="card" style="margin-bottom:12px">
         <div style="font-size:13px;font-weight:600;margin-bottom:10px">Prochaines disponibilités</div>
         <div style="display:flex;flex-direction:column;gap:6px">
-          <div style="padding:7px 10px;background:var(--info-bg);border:1px solid #B5D4F4;border-radius:var(--r-sm);font-size:12px"><div style="font-weight:500;color:var(--info)">Lun 10 juin</div><div style="color:var(--t2)">8h–9h · 9h–10h</div></div>
-          <div style="padding:7px 10px;background:var(--info-bg);border:1px solid #B5D4F4;border-radius:var(--r-sm);font-size:12px"><div style="font-weight:500;color:var(--info)">Mar 11 juin</div><div style="color:var(--t2)">9h–11h</div></div>
-          <div style="padding:7px 10px;background:var(--info-bg);border:1px solid #B5D4F4;border-radius:var(--r-sm);font-size:12px"><div style="font-weight:500;color:var(--info)">Mer 12 juin</div><div style="color:var(--t2)">14h–16h</div></div>
+          <div style="padding:7px 10px;background:var(--info-bg);border:1px solid #C2D6EB;border-radius:var(--r-sm);font-size:12px"><div style="font-weight:500;color:var(--info)">Lun 10 juin</div><div style="color:var(--t2)">8h–9h · 9h–10h</div></div>
+          <div style="padding:7px 10px;background:var(--info-bg);border:1px solid #C2D6EB;border-radius:var(--r-sm);font-size:12px"><div style="font-weight:500;color:var(--info)">Mar 11 juin</div><div style="color:var(--t2)">9h–11h</div></div>
+          <div style="padding:7px 10px;background:var(--info-bg);border:1px solid #C2D6EB;border-radius:var(--r-sm);font-size:12px"><div style="font-weight:500;color:var(--info)">Mer 12 juin</div><div style="color:var(--t2)">14h–16h</div></div>
         </div>
       </div>
       <button class="btn pri" style="width:100%;justify-content:center" onclick="startNewReservation()"><i class="ti ti-calendar-plus"></i>Réserver cet équipement</button>
@@ -1509,7 +1515,7 @@
           <div class="cal-h">Lu</div><div class="cal-h">Ma</div><div class="cal-h">Me</div><div class="cal-h">Je</div><div class="cal-h">Ve</div><div class="cal-h">Sa</div><div class="cal-h">Di</div>
         </div>
         <div style="margin-top:10px;display:flex;gap:12px;font-size:11px;color:var(--t2)">
-          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:50%;background:var(--info-bg);border:1px solid #B5D4F4;display:inline-block"></span>Disponible</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:50%;background:var(--info-bg);border:1px solid #C2D6EB;display:inline-block"></span>Disponible</span>
           <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block"></span>Sélectionné</span>
           <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:50%;background:var(--bg3);border:1px solid var(--bd);display:inline-block"></span>Indisponible</span>
         </div>
@@ -1551,7 +1557,7 @@
 
   <!-- Panier de créneaux sélectionnés -->
   <div id="cart-panel" style="max-width:760px;margin-top:14px">
-    <div class="card" style="margin-bottom:0;border-color:var(--teal);background:#F0F9FC">
+    <div class="card" style="margin-bottom:0;border-color:var(--teal);background:var(--info-bg)">
       <div style="font-size:13px;font-weight:600;margin-bottom:2px">Créneaux de cette réservation</div>
       <div id="cart-span" style="font-size:11px;color:var(--t2);margin-bottom:10px">Aucun créneau sélectionné pour l'instant</div>
       <div id="cart-items"></div>
@@ -1573,7 +1579,7 @@
   </div>
   <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;max-width:780px">
     <div>
-      <div class="card" style="margin-bottom:14px;border-color:#B5D4F4;background:var(--info-bg)">
+      <div class="card" style="margin-bottom:14px;border-color:#C2D6EB;background:var(--info-bg)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
           <div style="font-size:13px;font-weight:600;color:var(--info)"><i class="ti ti-calendar-check" style="margin-right:6px"></i>Créneaux de cette réservation</div>
           <button class="btn sm ghost" onclick="go('select-creneau')" style="font-size:12px;color:var(--info)"><i class="ti ti-edit"></i>Modifier</button>
@@ -1665,7 +1671,7 @@
     <div class="ok-icon"><i class="ti ti-calendar-check" style="font-size:28px"></i></div>
     <div style="font-size:20px;font-weight:700;margin-bottom:8px">Réservation confirmée</div>
     <div style="font-size:13px;color:var(--t2);margin-bottom:22px;line-height:1.6">Un courriel de confirmation vous a été envoyé.</div>
-    <div class="card" style="max-width:320px;margin:0 auto 24px;text-align:left">
+    <div class="card" style="max-width:400px;margin:0 auto 24px;text-align:left">
       <table class="sum-t">
         <tr><td>Équipement</td><td>Leica SP8 — Confocal</td></tr>
         <tr><td>Date</td><td>Mar 11 juin 2026</td></tr>
@@ -1803,7 +1809,7 @@
     </div>
     <div style="font-size:20px;font-weight:700;margin-bottom:8px">Réservation annulée</div>
     <div style="font-size:13px;color:var(--t2);margin-bottom:22px;line-height:1.6">Un courriel de confirmation d'annulation vous a été envoyé.</div>
-    <div class="card" style="max-width:320px;margin:0 auto 24px;text-align:left">
+    <div class="card" style="max-width:400px;margin:0 auto 24px;text-align:left">
       <table class="sum-t">
         <tr><td>Équipement</td><td>Leica SP8 — Confocal</td></tr>
         <tr><td>Date annulée</td><td>Mar 11 juin 2026</td></tr>
@@ -2071,7 +2077,7 @@
 
     </div></div></div></div>
 
-<div id="draft-toast" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:900;align-items:center;gap:10px;background:#0A1628;color:#fff;padding:11px 18px;border-radius:var(--r-md);box-shadow:var(--shadow-md);font-size:13px;font-weight:500">
+<div id="draft-toast" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:900;align-items:center;gap:10px;background:var(--sidebar-bg);color:var(--t1);padding:11px 18px;border-radius:var(--r-md);box-shadow:var(--shadow-md);font-size:13px;font-weight:500">
   <i class="ti ti-circle-check" style="color:#4ADE80;font-size:17px"></i><span id="draft-toast-msg">Brouillon enregistré.</span>
 </div>
 
@@ -2142,6 +2148,15 @@ function loginAs(role){
     return;
   }
   document.getElementById('screen-app').style.display='block';document.getElementById('btn-resp').classList.toggle('on',role==='responsable');document.getElementById('btn-user').classList.toggle('on',role==='utilisateur');document.getElementById('sb-resp').style.display=role==='responsable'?'block':'none';document.getElementById('sb-user').style.display=role==='utilisateur'?'block':'none';if(role==='responsable'){document.getElementById('u-av').textContent='MG';document.getElementById('u-name').textContent='Marie Gagnon';document.getElementById('u-role').textContent='Responsable';go('dashboard');}else{document.getElementById('u-av').textContent='KB';document.getElementById('u-name').textContent='Karim Belkacem';document.getElementById('u-role').textContent='Chercheur — Biochimie';go('recherche');}}
+function toggleTheme(){
+  const dark=document.body.classList.toggle('dark');
+  const ic=document.getElementById('theme-icon');
+  if(ic)ic.className='ti '+(dark?'ti-sun':'ti-moon');
+  // Les cartes de l'accueil portent des fonds explicites
+  document.querySelectorAll('[data-surface]').forEach(function(el){
+    el.style.background=dark?'#151B40':'#ffffff';
+  });
+}
 function logout(){document.getElementById('screen-app').style.display='none';document.getElementById('screen-landing').style.display='block';}
 function showLoginFromLanding(){document.getElementById('screen-landing').style.display='none';document.getElementById('screen-login').style.display='block';}
 function backToLanding(){document.getElementById('screen-login').style.display='none';document.getElementById('screen-landing').style.display='block';}
@@ -2774,7 +2789,7 @@ function cancelResaSlot(idx){
   if(!s||s.status==='cancelled')return;
   const ov=document.createElement('div');
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:999;';
-  ov.innerHTML='<div class="modal" style="max-width:440px">'+
+  ov.innerHTML='<div class="modal" style="max-width:540px">'+
     '<div class="modal-t">Annuler ce créneau</div>'+
     '<div class="modal-s">'+s.short+'. L\'usager sera notifié du retrait de ce créneau ; le reste de la réservation demeure actif.</div>'+
     '<div class="fg"><label class="fl">Raison</label><select class="fs" id="cancel-slot-reason"><option>Panne équipement</option><option>Maintenance imprévue</option><option>Conflit de programmation</option><option>Autre</option></select></div>'+
@@ -3037,7 +3052,7 @@ function showConfirmModal(title,msg,onConfirm){
   const ov=document.createElement('div');
   ov.id='confirm-overlay';
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:999;';
-  ov.innerHTML='<div class="modal" style="max-width:420px"><div class="modal-t">'+title+'</div><div class="modal-s">'+msg+'</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button class="btn" id="cm-cancel">Annuler</button><button class="btn dng" id="cm-confirm"><i class="ti ti-refresh"></i>Confirmer et réinitialiser</button></div></div>';
+  ov.innerHTML='<div class="modal" style="max-width:520px"><div class="modal-t">'+title+'</div><div class="modal-s">'+msg+'</div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button class="btn" id="cm-cancel">Annuler</button><button class="btn dng" id="cm-confirm"><i class="ti ti-refresh"></i>Confirmer et réinitialiser</button></div></div>';
   document.body.appendChild(ov);
   document.getElementById('cm-cancel').onclick=function(){ov.remove();};
   document.getElementById('cm-confirm').onclick=function(){ov.remove();onConfirm();};
@@ -3572,7 +3587,7 @@ function renderRulesList(){
   if(calRules.length === 0){ wrap.style.display='none'; return; }
   wrap.style.display = 'block';
   list.innerHTML = calRules.map((r,i) => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--info-bg);border:1px solid #B5D4F4;border-radius:var(--r-md);font-size:12px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--info-bg);border:1px solid #C2D6EB;border-radius:var(--r-md);font-size:12px">
       <span style="color:var(--info)"><i class="ti ti-calendar-event" style="vertical-align:-2px"></i> ${r.label}</span>
       <button class="btn sm ghost" onclick="removeRule(${i})" style="padding:2px 6px"><i class="ti ti-x" style="color:var(--err);font-size:13px"></i></button>
     </div>`).join('');
@@ -3948,7 +3963,7 @@ function renderCartPanel(){
   const sorted=resaCart.slice().sort(function(a,b){return a.dateIso.localeCompare(b.dateIso);});
   spanEl.innerHTML='Réservation du <strong>'+sorted[0].dayLabel+'</strong> au <strong>'+sorted[sorted.length-1].dayLabel+'</strong> · '+resaCart.length+' créneau'+(resaCart.length>1?'x':'');
   itemsEl.innerHTML=sorted.map(function(c){
-    return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #D8ECF6"><i class="ti ti-'+(c.source==='custom'?'clock-edit':'calendar-check')+'" style="color:var(--info)"></i><div style="flex:1;font-size:12px"><strong>'+c.dayLabel+'</strong> · '+c.start+'–'+c.end+(c.source==='custom'?' <span class="badge b-info" style="margin-left:4px">Plage personnalisée</span>':'')+'</div><button class="btn ghost sm" onclick="removeCartItem(\''+c.id+'\')" style="padding:2px 6px"><i class="ti ti-x" style="color:var(--err)"></i></button></div>';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--bd)"><i class="ti ti-'+(c.source==='custom'?'clock-edit':'calendar-check')+'" style="color:var(--info)"></i><div style="flex:1;font-size:12px"><strong>'+c.dayLabel+'</strong> · '+c.start+'–'+c.end+(c.source==='custom'?' <span class="badge b-info" style="margin-left:4px">Plage personnalisée</span>':'')+'</div><button class="btn ghost sm" onclick="removeCartItem(\''+c.id+'\')" style="padding:2px 6px"><i class="ti ti-x" style="color:var(--err)"></i></button></div>';
   }).join('');
   btn.disabled=false;
 }
@@ -3971,7 +3986,7 @@ go = function(n){
   if(n==='resa-detail-resp') renderResaDetail();
   if(n==='mes-reservations') renderMesReservations();
   if(n==='resa-detail-user') renderResaDetailUser();
-  if(n==='nouvelle-offre-3') renderApproval();
+  if(n==='nouvelle-offre-3'){ renderApproval(); renderGroupes(); }
   if(n==='nouvelle-offre-4') renderRecurBlocks();
   if(n==='rapport-etudiant') renderRapportEtudiant();
   if(n==='projets-etudiant') renderProjetsEtudiant();
@@ -4106,184 +4121,218 @@ function validateCancelUser(){
 }
 
 
-// ── Tarification (step 3) ──
-function toggleTarifFields(){
-  const type = document.getElementById('tarif-type');
-  if(!type) return;
-  const unit = document.getElementById('tarif-unit');
-  const wrap = document.getElementById('reductions-wrap');
-  const map = {horaire:'/ heure', session:'/ session', demi:'/ journée', gratuit:'/ heure'};
-  if(unit) unit.value = map[type.value] || '/ heure';
-  if(wrap) wrap.style.display = type.value==='gratuit' ? 'none' : 'block';
+// ── Tarification par groupe (step 3) ──
+// Les groupes autorisés servent à la fois à la visibilité et à la tarification :
+// voir l'offre et avoir un tarif dessus sont la même chose.
+let GROUPES=[
+  {nom:'Chercheurs UdeM',tarif:75},
+  {nom:'Étudiants gradués',tarif:45},
+  {nom:'Partenaires RQCHP',tarif:110}
+];
+let REDUC_H=[{label:'Soirée',start:'18:00',end:'21:00',pct:20,groupes:['Étudiants gradués']}];
+
+function tarifUnit(){
+  const u=document.getElementById('tarif-unit');
+  return u?u.value:'/ heure';
+}
+function estGratuit(){
+  const t=document.getElementById('tarif-type');
+  return t&&t.value==='gratuit';
+}
+function onTarifTypeChange(){
+  // En mode gratuit, le tarif n'a plus à être saisi
+  const wrap=document.getElementById('groupe-add-prix-wrap');
+  if(wrap)wrap.style.display=estGratuit()?'none':'';
+  renderGroupes();
+}
+function groupeErr(msg){
+  const el=document.getElementById('groupe-add-err');
+  if(!el)return;
+  if(msg){el.textContent=msg;el.style.display='block';}
+  else el.style.display='none';
+}
+function addGroupe(){
+  const sel=document.getElementById('groupe-add');
+  const prixEl=document.getElementById('groupe-add-prix');
+  const nom=sel.value;
+  if(!nom){groupeErr('Choisissez un groupe.');return;}
+  if(GROUPES.some(function(g){return g.nom===nom;})){groupeErr('Ce groupe est déjà autorisé.');return;}
+  let tarif=0;
+  if(!estGratuit()){
+    if(prixEl.value===''){groupeErr('Saisissez le tarif applicable à ce groupe.');return;}
+    tarif=parseFloat(prixEl.value);
+    if(isNaN(tarif)||tarif<0){groupeErr('Tarif invalide.');return;}
+  }
+  GROUPES.push({nom:nom,tarif:tarif});
+  sel.value=''; prixEl.value='';
+  groupeErr('');
+  renderGroupes();
+}
+function removeGroupe(i){
+  const nom=GROUPES[i].nom;
+  GROUPES.splice(i,1);
+  // Une réduction ne peut pas cibler un groupe qui n'est plus autorisé
+  REDUC_H.forEach(function(r){
+    const k=r.groupes.indexOf(nom);
+    if(k>-1)r.groupes.splice(k,1);
+  });
+  REDUC_H=REDUC_H.filter(function(r){return r.groupes.length>0;});
+  renderGroupes();
+}
+function setGroupeTarif(i,v){
+  GROUPES[i].tarif=parseFloat(v)||0;
   refreshPreview();
 }
-
-function addReductionHoraire(){
-  const list = document.getElementById('reductions-horaires-list');
-  const empty = document.getElementById('reductions-horaires-empty');
-  if(!list) return;
-  if(empty) empty.style.display='none';
-  const row = document.createElement('div');
-  row.className='reduc-row';
-  row.style.cssText='display:grid;grid-template-columns:1fr 1fr 80px auto;gap:8px;align-items:end;margin-bottom:8px';
-  row.innerHTML=`
-    <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">De</label><input class="fi" type="time" value="08:00" oninput="refreshPreview()"></div>
-    <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">À</label><input class="fi" type="time" value="12:00" oninput="refreshPreview()"></div>
-    <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">Réduction</label>
-      <div style="position:relative">
-        <input class="fi" type="number" value="10" min="1" max="99" style="padding-right:22px" oninput="refreshPreview()">
-        <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:12px;pointer-events:none">%</span>
-      </div>
-    </div>
-    <button class="btn sm ghost" onclick="removeReduc(this)" style="padding:8px;margin-bottom:0"><i class="ti ti-x" style="color:var(--err)"></i></button>`;
-  list.appendChild(row);
-  refreshPreview();
+function toggleReducForm(){
+  const f=document.getElementById('reduc-form');
+  const show=f.style.display==='none';
+  f.style.display=show?'block':'none';
+  document.getElementById('btn-reduc-form').style.display=show?'none':'';
+  if(show){
+    document.getElementById('rd-label').value='';
+    reducErr('');
+    renderReducGroupChecks();
+  }
 }
-
-function addReductionGroupe(){
-  const list = document.getElementById('reductions-groupes-list');
-  const empty = document.getElementById('reductions-groupes-empty');
-  if(!list) return;
-  if(empty) empty.style.display='none';
-  const row = document.createElement('div');
-  row.className='reduc-row';
-  row.style.cssText='display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:end;margin-bottom:8px';
-  row.innerHTML=`
-    <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">Groupe</label>
-      <select class="fs" oninput="refreshPreview()">
-        <option>Même département</option>
-        <option>Étudiants gradués</option>
-        <option>Chercheurs UdeM</option>
-        <option>Partenaires externes</option>
-      </select>
-    </div>
-    <div class="fg" style="margin-bottom:0"><label class="fl" style="font-size:10px">Réduction</label>
-      <div style="position:relative">
-        <input class="fi" type="number" value="15" min="1" max="99" style="padding-right:22px" oninput="refreshPreview()">
-        <span style="position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:12px;pointer-events:none">%</span>
-      </div>
-    </div>
-    <button class="btn sm ghost" onclick="removeReduc(this)" style="padding:8px;margin-bottom:0"><i class="ti ti-x" style="color:var(--err)"></i></button>`;
-  list.appendChild(row);
-  refreshPreview();
+function reducErr(msg){
+  const el=document.getElementById('rd-err');
+  if(!el)return;
+  if(msg){el.textContent=msg;el.style.display='block';}
+  else el.style.display='none';
 }
-
-function removeReduc(btn){
-  const row = btn.closest('.reduc-row');
-  const list = row.parentElement;
-  row.remove();
-  const emptyH = document.getElementById('reductions-horaires-empty');
-  const emptyG = document.getElementById('reductions-groupes-empty');
-  const listH  = document.getElementById('reductions-horaires-list');
-  const listG  = document.getElementById('reductions-groupes-list');
-  if(listH && emptyH) emptyH.style.display = listH.children.length===0 ? 'block':'none';
-  if(listG && emptyG) emptyG.style.display = listG.children.length===0 ? 'block':'none';
-  refreshPreview();
+function renderReducGroupChecks(){
+  const host=document.getElementById('rd-groupes');
+  if(!host)return;
+  host.innerHTML=GROUPES.length
+    ? '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;padding:4px 9px;border:1px solid var(--bd);border-radius:20px;background:var(--card)">'+
+        '<input type="checkbox" id="rd-all" onchange="toggleAllReducGroups(this)">Tous</label>'+
+      GROUPES.map(function(g,i){
+        return '<label style="display:flex;align-items:center;gap:6px;font-size:11.5px;cursor:pointer;padding:4px 9px;border:1px solid var(--bd);border-radius:20px;background:var(--card)">'+
+          '<input type="checkbox" class="rd-g" value="'+g.nom+'">'+g.nom+'</label>';
+      }).join('')
+    : '<div style="font-size:11.5px;color:var(--warn)">Ajoutez d\'abord un groupe autorisé.</div>';
 }
+function toggleAllReducGroups(el){
+  document.querySelectorAll('#rd-groupes .rd-g').forEach(function(c){c.checked=el.checked;});
+}
+function addReduc(){
+  const label=document.getElementById('rd-label').value.trim();
+  const start=document.getElementById('rd-start').value;
+  const end=document.getElementById('rd-end').value;
+  const pct=parseFloat(document.getElementById('rd-pct').value);
+  const groupes=[...document.querySelectorAll('#rd-groupes .rd-g:checked')].map(function(c){return c.value;});
+  if(!label){reducErr('Donnez un libellé à cette réduction.');return;}
+  if(!start||!end||end<=start){reducErr("L'heure de fin doit suivre l'heure de début.");return;}
+  if(isNaN(pct)||pct<1||pct>99){reducErr('La réduction doit être comprise entre 1 et 99 %.');return;}
+  if(!groupes.length){reducErr('Sélectionnez au moins un groupe concerné.');return;}
+  REDUC_H.push({label:label,start:start,end:end,pct:pct,groupes:groupes});
+  toggleReducForm();
+  renderReducH();
+  notify('Réduction ajoutée.');
+}
+function removeReducH(i){
+  REDUC_H.splice(i,1);
+  renderReducH();
+}
+function renderGroupes(){
+  const unit=tarifUnit();
+  const gratuit=estGratuit();
+  const lbl=document.getElementById('groupe-add-unit');
+  if(lbl)lbl.textContent=unit;
+  const wrap=document.getElementById('groupe-add-prix-wrap');
+  if(wrap)wrap.style.display=gratuit?'none':'';
 
-function refreshPreview(){
-  const baseEl = document.getElementById('tarif-base');
-  const unitEl = document.getElementById('tarif-unit');
-  if(!baseEl) return;
-  const base = parseFloat(baseEl.value) || 0;
-  const unit = unitEl ? unitEl.value : '/ heure';
-  const fmt = v => v.toLocaleString('fr-CA', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' $ ' + unit;
-
-  // Collect horaire reductions
-  const hRows = document.querySelectorAll('#reductions-horaires-list .reduc-row');
-  const horaires = [];
-  hRows.forEach(r => {
-    const inputs = r.querySelectorAll('input');
-    const selects = r.querySelectorAll('select');
-    if(inputs.length>=3){
-      horaires.push({ from: inputs[0].value, to: inputs[1].value, pct: parseFloat(inputs[2].value)||0 });
+  const host=document.getElementById('groupes-list');
+  if(host){
+    if(!GROUPES.length){
+      host.innerHTML='<div class="notice n-warn" style="margin:0"><i class="ti ti-alert-triangle"></i>'+
+        '<span>Aucun groupe autorisé : personne ne verra cette offre et personne ne pourra la réserver.</span></div>';
+    } else {
+      host.innerHTML='<div style="font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">'+
+          GROUPES.length+' groupe'+(GROUPES.length>1?'s':'')+' autorisé'+(GROUPES.length>1?'s':'')+'</div>'+
+        GROUPES.map(function(g,i){
+          const last=i===GROUPES.length-1?';border:none':'';
+          const prix=gratuit
+            ? '<span class="badge b-ok">Gratuit</span>'
+            : '<div style="position:relative;width:130px">'+
+                '<span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t2);font-size:12px;pointer-events:none">$</span>'+
+                '<input class="fi num" type="number" min="0" step="0.01" value="'+g.tarif+'" style="padding-left:22px" oninput="setGroupeTarif('+i+',this.value)">'+
+                '<span style="position:absolute;right:-46px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:11px;white-space:nowrap">'+unit+'</span>'+
+              '</div>';
+          return '<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--bd)'+last+'">'+
+            '<i class="ti ti-eye" style="font-size:15px;color:var(--teal)"></i>'+
+            '<span style="flex:1;font-size:12.5px;font-weight:500">'+g.nom+'</span>'+
+            prix+
+            '<button class="btn ghost sm" onclick="removeGroupe('+i+')" style="padding:4px 6px;margin-left:'+(gratuit?'0':'48px')+'"><i class="ti ti-x" style="color:var(--err)"></i></button>'+
+          '</div>';
+        }).join('');
     }
-  });
-
-  // Collect groupe reductions
-  const gRows = document.querySelectorAll('#reductions-groupes-list .reduc-row');
-  const groupes = [];
-  gRows.forEach(r => {
-    const sel = r.querySelector('select');
-    const inp = r.querySelector('input[type="number"]');
-    if(sel && inp) groupes.push({ name: sel.value, pct: parseFloat(inp.value)||0 });
-  });
-
-  let html = `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r-md);margin-bottom:6px;font-size:12px">
-    <span>Tarif standard <span style="color:var(--t3)">(tous groupes, toutes plages)</span></span>
-    <span class="num" style="font-weight:700">${fmt(base)}</span>
-  </div>`;
-
-  horaires.forEach(h => {
-    if(h.pct<=0) return;
-    const reduced = base * (1 - h.pct/100);
-    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#F0F9FC;border:1px solid var(--teal);border-radius:var(--r-md);margin-bottom:6px;font-size:12px">
-      <span style="color:var(--teal)"><i class="ti ti-clock" style="vertical-align:-2px"></i> ${h.from}–${h.to} <span style="color:var(--t2)">· −${h.pct}%</span></span>
-      <span class="num" style="font-weight:700;color:var(--teal)">${fmt(reduced)}</span>
-    </div>`;
-  });
-
-  groupes.forEach(g => {
-    if(g.pct<=0) return;
-    const reduced = base * (1 - g.pct/100);
-    html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#F0F9FC;border:1px solid var(--teal);border-radius:var(--r-md);margin-bottom:6px;font-size:12px">
-      <span style="color:var(--teal)"><i class="ti ti-users" style="vertical-align:-2px"></i> ${g.name} <span style="color:var(--t2)">· −${g.pct}%</span></span>
-      <span class="num" style="font-weight:700;color:var(--teal)">${fmt(reduced)}</span>
-    </div>`;
-  });
-
-  // Combined reductions (horaire + groupe)
-  horaires.forEach(h => {
-    groupes.forEach(g => {
-      if(h.pct<=0 || g.pct<=0) return;
-      const reduced = base * (1 - h.pct/100) * (1 - g.pct/100);
-      html += `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#EAF6FA;border:1px solid #7DCCE8;border-radius:var(--r-md);margin-bottom:6px;font-size:12px">
-        <span style="color:#0770A0"><i class="ti ti-sparkles" style="vertical-align:-2px"></i> ${g.name} · ${h.from}–${h.to} <span style="color:var(--t2)">· −${h.pct}% −${g.pct}%</span></span>
-        <span class="num" style="font-weight:700;color:#0770A0">${fmt(reduced)}</span>
-      </div>`;
-    });
-  });
-
-  const preview = document.getElementById('tarif-preview-rows');
-  if(preview) preview.innerHTML = html;
+  }
+  const rf=document.getElementById('reduc-form');
+  if(rf&&rf.style.display==='block')renderReducGroupChecks();
+  renderReducH();
 }
+function renderReducH(){
+  const host=document.getElementById('reduc-list');
+  if(!host){refreshPreview();return;}
+  if(!REDUC_H.length){
+    host.innerHTML='<div style="font-size:11.5px;color:var(--t3);padding:2px 0 12px">Aucune réduction : chaque groupe paie son tarif de base en tout temps.</div>';
+  } else {
+    host.innerHTML=REDUC_H.map(function(r,i){
+      const tous=GROUPES.length&&r.groupes.length===GROUPES.length;
+      const cibles=tous
+        ? '<span class="badge b-neu">Tous les groupes</span>'
+        : r.groupes.map(function(g){return '<span class="badge b-info">'+g+'</span>';}).join(' ');
+      return '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--bd);border-radius:var(--r-md);background:var(--card);margin-bottom:8px">'+
+        '<div style="width:46px;height:28px;border-radius:var(--r-sm);background:var(--info-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--info);flex-shrink:0">−'+r.pct+'%</div>'+
+        '<div style="flex:1;min-width:0">'+
+          '<div style="font-size:12.5px;font-weight:600">'+r.label+' <span style="font-weight:400;color:var(--t2)">· '+r.start+' – '+r.end+'</span></div>'+
+          '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">'+cibles+'</div>'+
+        '</div>'+
+        '<button class="btn ghost sm" onclick="removeReducH('+i+')" style="padding:4px 6px"><i class="ti ti-x" style="color:var(--err)"></i></button>'+
+      '</div>';
+    }).join('');
+  }
+  refreshPreview();
+}
+function refreshPreview(){
+  const host=document.getElementById('tarif-preview-rows');
+  if(!host)return;
+  const unit=tarifUnit();
+  const gratuit=estGratuit();
+  if(!GROUPES.length){
+    host.innerHTML='<div style="font-size:12px;color:var(--t2)">Aucun groupe autorisé.</div>';return;
+  }
+  if(gratuit){
+    host.innerHTML='<div style="font-size:12px;color:var(--t2)">Offre gratuite pour tous les groupes autorisés.</div>';return;
+  }
+  host.innerHTML=GROUPES.map(function(g){
+    let rows='<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--bd)">'+
+      '<span style="font-size:12px;font-weight:600">'+g.nom+'</span>'+
+      '<span class="num" style="font-size:12.5px;font-weight:700">'+fmtMoney(g.tarif)+' '+unit+'</span></div>';
+    // Seules les réductions ciblant ce groupe s'appliquent
+    const siennes=REDUC_H.filter(function(r){return r.groupes.indexOf(g.nom)>-1;});
+    siennes.forEach(function(r){
+      const net=Math.round(g.tarif*(1-r.pct/100)*100)/100;
+      rows+='<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0 3px 12px">'+
+        '<span style="font-size:11px;color:var(--info)"><i class="ti ti-clock" style="vertical-align:-2px"></i> '+r.label+' · '+r.start+'–'+r.end+' <span style="color:var(--t2)">· −'+r.pct+'%</span></span>'+
+        '<span class="num" style="font-size:11.5px;font-weight:600;color:var(--info)">'+fmtMoney(net)+' '+unit+'</span></div>';
+    });
+    if(!siennes.length&&REDUC_H.length){
+      rows+='<div style="font-size:10.5px;color:var(--t3);padding:3px 0 3px 12px">Aucune réduction pour ce groupe</div>';
+    }
+    return '<div style="margin-bottom:8px">'+rows+'</div>';
+  }).join('');
+}
+
 
 
 // ── Onboarding ──
-let obRole = null;
-let obProfSelected = null;
-
-function selectRole(role){
-  obRole = role;
-  ['etudiant','prof','autre'].forEach(r => {
-    const card = document.getElementById('ob-card-'+r);
-    const icon = document.getElementById('ob-icon-'+r);
-    if(card && icon){
-      card.style.borderColor = r===role ? 'var(--teal)' : 'var(--bd)';
-      card.style.background  = r===role ? '#F0F9FC' : 'var(--card)';
-      icon.className = r===role ? 'ti ti-circle-check' : 'ti ti-circle';
-      icon.style.color = r===role ? 'var(--teal)' : 'var(--bd)';
-    }
-  });
-  const btn = document.getElementById('ob-btn-next');
-  if(btn){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
-}
-
-function obNext(){
-  document.getElementById('ob-step-1').style.display='none';
-  if(obRole==='etudiant'){
-    document.getElementById('ob-step-2a').style.display='block';
-  } else {
-    document.getElementById('ob-step-2b').style.display='block';
-  }
-}
-
 function obBack(){
   document.getElementById('ob-step-2a').style.display='none';
   document.getElementById('ob-step-2b').style.display='none';
   document.getElementById('ob-step-1').style.display='block';
 }
-
 function filterProfs(val){
   const items = document.querySelectorAll('.ob-prof-item');
   items.forEach(item => {
@@ -4291,7 +4340,6 @@ function filterProfs(val){
     item.style.display = name.includes(val.toLowerCase()) ? 'flex' : 'none';
   });
 }
-
 function selectProf(el, name, dept){
   obProfSelected = name;
   document.querySelectorAll('.ob-prof-item').forEach(item => {
@@ -4313,14 +4361,14 @@ function selectProf(el, name, dept){
   const btn = document.getElementById('ob-btn-submit-etudiant');
   if(btn){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
 }
-
-function obSubmitEtudiant(){
-  document.getElementById('ob-step-2a').style.display='none';
-  const txt = document.getElementById('ob-confirm-text');
-  if(txt && obProfSelected) txt.innerHTML=`Une demande a été envoyée à <strong>${obProfSelected}</strong>. Vous recevrez un courriel dès qu'elle sera approuvée.`;
-  document.getElementById('ob-step-3').style.display='block';
+function obNext(){
+  document.getElementById('ob-step-1').style.display='none';
+  if(obRole==='etudiant'){
+    document.getElementById('ob-step-2a').style.display='block';
+  } else {
+    document.getElementById('ob-step-2b').style.display='block';
+  }
 }
-
 function obSubmitProf(){
   document.getElementById('screen-onboarding').style.display='none';
   document.getElementById('screen-app').style.display='block';
@@ -4333,20 +4381,26 @@ function obSubmitProf(){
   document.getElementById('u-role').textContent='Professeure';
   go('dashboard');
 }
-
-function toggleTarifAvance(){
-  const wrap = document.getElementById('reductions-wrap');
-  const icon = document.getElementById('icon-tarif-avance');
-  const btn  = document.getElementById('btn-tarif-avance');
-  if(!wrap) return;
-  const open = wrap.style.display !== 'none';
-  wrap.style.display = open ? 'none' : 'block';
-  if(icon) icon.style.transform = open ? '' : 'rotate(180deg)';
-  if(btn){
-    btn.style.background   = open ? '' : 'var(--info-bg)';
-    btn.style.borderColor  = open ? '' : '#B5D4F4';
-    btn.style.color        = open ? '' : 'var(--info)';
-  }
+function obSubmitEtudiant(){
+  document.getElementById('ob-step-2a').style.display='none';
+  const txt = document.getElementById('ob-confirm-text');
+  if(txt && obProfSelected) txt.innerHTML=`Une demande a été envoyée à <strong>${obProfSelected}</strong>. Vous recevrez un courriel dès qu'elle sera approuvée.`;
+  document.getElementById('ob-step-3').style.display='block';
+}
+function selectRole(role){
+  obRole = role;
+  ['etudiant','prof','autre'].forEach(r => {
+    const card = document.getElementById('ob-card-'+r);
+    const icon = document.getElementById('ob-icon-'+r);
+    if(card && icon){
+      card.style.borderColor = r===role ? 'var(--teal)' : 'var(--bd)';
+      card.style.background  = r===role ? '#F0F9FC' : 'var(--card)';
+      icon.className = r===role ? 'ti ti-circle-check' : 'ti ti-circle';
+      icon.style.color = r===role ? 'var(--teal)' : 'var(--bd)';
+    }
+  });
+  const btn = document.getElementById('ob-btn-next');
+  if(btn){ btn.style.opacity='1'; btn.style.pointerEvents='auto'; }
 }
 
 function trierParInfra(val){
