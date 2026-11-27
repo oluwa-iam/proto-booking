@@ -58,9 +58,28 @@
     .s-logo{padding:18px 16px 16px;border-bottom:1px solid var(--sidebar-border);}
     .s-logo-t{color:#fff;font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-0.01em;font-family:Georgia,'Times New Roman',serif;}
     .s-logo-s{color:var(--sidebar-fg);font-size:11.5px;margin-top:3px;}
-    .role-sw{margin:12px 12px 4px;background:rgba(255,255,255,0.06);border-radius:var(--r-md);padding:3px;display:flex;gap:3px;border:1px solid rgba(255,255,255,0.08);}
+    .role-sw{margin:12px 12px 4px;background:rgba(255,255,255,0.06);border-radius:var(--r-md);padding:3px;display:flex;flex-direction:column;gap:2px;border:1px solid rgba(255,255,255,0.08);}
     .role-btn{flex:1;padding:5px 4px;border:none;border-radius:6px;font-size:11px;cursor:pointer;background:transparent;color:rgba(255,255,255,0.45);font-family:'Inter',inherit;transition:all .15s;font-weight:500;}
     .role-btn.on{background:var(--blue);color:var(--blue-fg);font-weight:600;}
+    /* Profil de démo « Membre » (membre délégué d'une plateforme) */
+    body.role-gest .resp-only{display:none!important;}
+    .gest-only{display:none!important;}
+    body.role-gest .gest-only{display:flex!important;}
+    .gest-only-block,.gest-only-inline{display:none!important;}
+    body.role-gest .gest-only-block{display:block!important;}
+    body.role-gest .gest-only-inline{display:inline!important;}
+    body.role-gest .oc.f-out,.oc.f-out{display:none!important;}
+    /* Profil de démo « 1ère connexion Gest. Infra » : gère une infrastructure dans le RIÉ, première visite dans Booking */
+    body.role-new .resp-only{display:none!important;}
+    .new-only,.new-only-inline{display:none!important;}
+    body.role-new .new-only{display:flex!important;}
+    body.role-new .new-only-inline{display:inline!important;}
+    body.role-new.new-joined .new-only.pre-join,body.role-new:not(.new-joined) .new-only.post-join{display:none!important;}
+    body.role-new.new-joined .new-only-inline.pre-join,body.role-new:not(.new-joined) .new-only-inline.post-join{display:none!important;}
+    body.role-new #team-filter{display:none!important;}
+    body.role-new #membres-list .gest-only{display:inline-flex!important;}
+    body.role-new:not(.new-joined) #offres-grid{display:none!important;}
+    .oc-team{font-size:11px;color:var(--t3);margin-top:6px;display:flex;align-items:center;gap:4px;}
     .s-sec{padding:8px 0;}
     .s-lbl{padding:10px 22px 6px;font-size:10px;color:var(--sidebar-fg);opacity:.7;text-transform:uppercase;letter-spacing:.1em;font-weight:600;}
     .s-item{display:flex;align-items:center;gap:10px;padding:9px 12px;color:var(--sidebar-fg);cursor:pointer;font-size:13px;border-radius:var(--r-md);transition:all .15s;user-select:none;font-weight:500;margin:2px 10px;position:relative;}
@@ -719,6 +738,8 @@
     </div>
     <div class="role-sw">
       <button class="role-btn on" onclick="switchRole('responsable')" id="btn-resp">Responsable</button>
+      <button class="role-btn" onclick="switchRole('gestionnaire')" id="btn-gest">Membre</button>
+      <button class="role-btn" onclick="switchRole('nouveau')" id="btn-new" title="Gère Labo. imagerie cellulaire dans le RIÉ, première visite dans Booking">1ère connexion Gest. Infra</button>
       <button class="role-btn" onclick="switchRole('utilisateur')" id="btn-user">Utilisateur</button>
     </div>
     <div class="s-sec" id="sb-resp">
@@ -727,8 +748,11 @@
       <div class="s-item" onclick="go('offres')" id="nav-offres"><i class="ti ti-package"></i>Mes offres</div>
       <div class="s-item" onclick="go('reservations-resp')" id="nav-reservations-resp"><i class="ti ti-list-check"></i>Réservations</div>
       <div class="s-item" onclick="go('planning')" id="nav-planning"><i class="ti ti-layout-grid"></i>Planning</div>
-      <div class="s-item" onclick="go('mes-etudiants')" id="nav-mes-etudiants"><i class="ti ti-users"></i>Mes étudiants</div>
+      <div class="s-item" onclick="goEquipe()" id="nav-equipe"><i class="ti ti-users-group"></i><span class="resp-only">Plateforme</span><span class="gest-only-inline">Mes plateformes</span><span class="new-only-inline">Plateforme</span></div>
       <div class="s-item" onclick="go('rapports')" id="nav-rapports"><i class="ti ti-chart-bar"></i>Rapports</div>
+      <!-- Relation de financement, distincte de la gestion des offres : les étudiants réservent sur les projets du professeur, ils ne gèrent pas ses offres. -->
+      <div class="s-lbl resp-only">Mon financement</div>
+      <div class="s-item resp-only" onclick="go('mes-etudiants')" id="nav-mes-etudiants"><i class="ti ti-users"></i>Mes étudiants</div>
     </div>
     <div class="s-sec" id="sb-user" style="display:none">
       <div class="s-lbl">Navigation</div>
@@ -746,7 +770,7 @@
       <div style="display:flex;align-items:center;gap:6px;position:relative">
         <div class="topbar-r" onclick="toggleNotifs()" style="position:relative">
           <i class="ti ti-bell" style="color:var(--t2)"></i>
-          <span id="notif-badge" style="position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:var(--err);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center">3</span>
+          <span id="notif-badge" style="position:absolute;top:2px;right:2px;width:15px;height:15px;border-radius:50%;background:var(--err);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center">4</span>
         </div>
         <div id="notif-panel" style="display:none;position:absolute;top:44px;right:100px;width:340px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);box-shadow:var(--shadow-md);z-index:100;overflow:hidden">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--bd)">
@@ -766,6 +790,10 @@
               <i class="ti ti-user-check" style="color:var(--ok);font-size:16px;margin-top:1px"></i>
               <div><div style="font-size:12px;font-weight:500">Nouvel étudiant à autoriser</div><div style="font-size:11px;color:var(--t2)">Demande de rattachement reçue</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Hier</div></div>
             </div>
+            <div class="resp-only" style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);background:var(--info-bg);cursor:pointer" onclick="go('equipe');toggleNotifs()">
+              <i class="ti ti-users-plus" style="color:var(--info);font-size:16px;margin-top:1px"></i>
+              <div><div style="font-size:12px;font-weight:500">Demande d'adhésion à la plateforme</div><div style="font-size:11px;color:var(--t2)">Paul Côté souhaite rejoindre la plateforme Imagerie cellulaire</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Il y a 3 h</div></div>
+            </div>
             <div style="display:flex;gap:10px;padding:11px 14px">
               <i class="ti ti-flask" style="color:var(--t3);font-size:16px;margin-top:1px"></i>
               <div><div style="font-size:12px;font-weight:500;color:var(--t2)">Stock bas — Milieu de montage</div><div style="font-size:11px;color:var(--t2)">6 unités restantes</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Il y a 2 jours</div></div>
@@ -780,7 +808,7 @@
 
 <!-- DASHBOARD -->
 <div class="page active" id="page-dashboard">
-  <div class="ph"><div><div class="pt">Bonjour, Marie</div><div class="ps">Laboratoire d'imagerie cellulaire — Pavillon Roger-Gaudry</div></div><button class="btn pri" onclick="go('nouvelle-offre')"><i class="ti ti-plus"></i>Nouvelle offre</button></div>
+  <div class="ph"><div><div class="pt" id="dash-hello">Bonjour, Marie</div><div class="ps">Laboratoire d'imagerie cellulaire — Pavillon Roger-Gaudry</div></div><button class="btn pri" onclick="go('nouvelle-offre')"><i class="ti ti-plus"></i>Nouvelle offre</button></div>
   <div class="stats">
     <div class="stat"><div class="stat-l">Offres actives</div><div class="stat-v">4</div></div>
     <div class="stat"><div class="stat-l">Réservations ce mois</div><div class="stat-v">23</div></div>
@@ -807,12 +835,32 @@
 
 <!-- MES OFFRES -->
 <div class="page" id="page-offres">
-  <div class="ph"><div><div class="pt">Mes offres de service</div><div class="ps">4 offres configurées</div></div><button class="btn pri" onclick="go('nouvelle-offre')"><i class="ti ti-plus"></i>Nouvelle offre</button></div>
-  <div class="card-grid">
-    <div class="oc" onclick="go('detail-offre')"><div class="oc-type">Microscopie</div><div class="oc-title">Microscopie confocale Leica SP8</div><div class="oc-meta">Roger-Gaudry, G-1015<br>Avec opérateur · Formation Leica SP8 requise</div><div class="oc-foot"><span class="badge b-ok">Active</span><span style="font-size:11px;color:var(--t3)">5 créneaux / sem.</span></div></div>
-    <div class="oc" onclick="go('detail-offre')"><div class="oc-type">Cytométrie</div><div class="oc-title">Cytomètre BD LSRFortessa</div><div class="oc-meta">Roger-Gaudry, G-1020<br>Autonomie · Formation BD LSR requise</div><div class="oc-foot"><span class="badge b-ok">Active</span><span style="font-size:11px;color:var(--t3)">8 créneaux / sem.</span></div></div>
-    <div class="oc" onclick="go('detail-offre')"><div class="oc-type">Imagerie in vivo</div><div class="oc-title">IVIS Spectrum CT + Station</div><div class="oc-meta">Roger-Gaudry, G-1018<br>2 équipements liés · Avec opérateur</div><div class="oc-foot"><span class="badge b-warn">Maintenance</span><span style="font-size:11px;color:var(--t3)">Reprise 17 juin</span></div></div>
-    <div class="oc"><div class="oc-type">Microscopie</div><div class="oc-title">Microscopie électronique FEI Tecnai</div><div class="oc-meta">Roger-Gaudry, G-1022<br>Autonomie · Formation FEI requise</div><div class="oc-foot"><span class="badge b-neu">Brouillon</span><span style="font-size:11px;color:var(--t3)">Non publiée</span></div></div>
+  <div class="ph"><div><div class="pt">Mes offres de service</div><div class="ps"><span class="resp-only">4 offres · <a style="color:var(--info);cursor:pointer" onclick="go('equipe')">Plateforme Imagerie cellulaire</a> — gérées par tous les membres de la plateforme</span><span class="gest-only-inline">6 offres dans vos 2 plateformes</span><span class="new-only-inline pre-join">Vous ne faites partie d'aucune plateforme pour l'instant</span><span class="new-only-inline post-join">4 offres · <a style="color:var(--info);cursor:pointer" onclick="go('equipe')">Plateforme Imagerie cellulaire</a> — gérées par tous les membres de la plateforme</span></div></div><button class="btn pri" onclick="go('nouvelle-offre')"><i class="ti ti-plus"></i>Nouvelle offre</button></div>
+  <!-- Filtre affiché seulement pour un membre de plusieurs plateformes -->
+  <div class="gest-only" style="gap:6px;margin-bottom:14px;flex-wrap:wrap" id="team-filter">
+    <span class="chip on" onclick="filterTeam(this,'')">Toutes mes plateformes (6)</span>
+    <span class="chip" onclick="filterTeam(this,'mg')">Imagerie cellulaire (4)</span>
+    <span class="chip" onclick="filterTeam(this,'jd')">Cytométrie Ste-Justine (2)</span>
+  </div>
+  <!-- 1ère connexion d'un gestionnaire d'infrastructure (rôle RIÉ) : Booking a demandé une fois au catalogue (RIÉ, scope=managed) quelles infrastructures il gère,
+       puis a cherché dans SA base les plateformes rattachées à ces infrastructures. Si le RIÉ ne répond pas, ce bandeau n'apparaît pas et la page fonctionne. -->
+  <div class="notice n-info new-only pre-join" id="join-suggest" style="align-items:flex-start;margin-bottom:14px"><i class="ti ti-users-group"></i><div style="flex:1">
+    <div>Vous gérez <strong>Labo. imagerie cellulaire — Roger-Gaudry</strong> dans le RIÉ. <strong>La plateforme Imagerie cellulaire</strong> a déjà des offres sur cette infrastructure.</div>
+    <div style="margin-top:2px;color:var(--t2)">Rejoignez la plateforme pour gérer ces offres et leurs réservations. Comme le RIÉ confirme votre rôle sur cette infrastructure, vous êtes ajouté tout de suite ; votre arrivée apparaît sur la page de la plateforme.</div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm pri" onclick="rejoindreParCatalogue()"><i class="ti ti-user-plus"></i>Rejoindre la plateforme Imagerie cellulaire</button><button class="btn sm ghost" onclick="document.getElementById('join-suggest').style.setProperty('display','none','important')">Plus tard</button></div>
+  </div></div>
+  <div class="card new-only pre-join" style="flex-direction:column;align-items:center;text-align:center;padding:36px 20px">
+    <i class="ti ti-package" style="font-size:30px;color:var(--t3)"></i>
+    <div style="font-size:15px;font-weight:600;margin-top:10px">Aucune offre de service</div>
+    <div style="font-size:12.5px;color:var(--t2);margin-top:4px;max-width:420px">Rejoignez une plateforme existante ou créez votre première offre : une plateforme sera créée pour vous, nommée d'après l'infrastructure.</div>
+  </div>
+  <div class="card-grid" id="offres-grid">
+    <div class="oc gest-only-block" data-team="jd"><div class="oc-type">Cytométrie</div><div class="oc-title">Trieur BD FACSAria Fusion</div><div class="oc-meta">Ste-Justine, B-210<br>Avec opérateur · Formation FACSAria requise</div><div class="oc-foot"><span class="badge b-ok">Active</span><span style="font-size:11px;color:var(--t3)">6 créneaux / sem.</span></div><div class="oc-team"><i class="ti ti-users-group"></i>Cytométrie Ste-Justine</div></div>
+    <div class="oc gest-only-block" data-team="jd"><div class="oc-type">Cytométrie</div><div class="oc-title">Analyseur Cytek Aurora</div><div class="oc-meta">Ste-Justine, B-212<br>Autonomie · Formation Aurora requise</div><div class="oc-foot"><span class="badge b-neu">Brouillon</span><span style="font-size:11px;color:var(--t3)">Non publiée</span></div><div class="oc-team"><i class="ti ti-users-group"></i>Cytométrie Ste-Justine</div></div>
+    <div class="oc" data-team="mg" onclick="go('detail-offre')"><div class="oc-type">Microscopie</div><div class="oc-title">Microscopie confocale Leica SP8</div><div class="oc-meta">Roger-Gaudry, G-1015<br>Avec opérateur · Formation Leica SP8 requise</div><div class="oc-foot"><span class="badge b-ok">Active</span><span style="font-size:11px;color:var(--t3)">5 créneaux / sem.</span></div><div class="oc-team gest-only"><i class="ti ti-users-group"></i>Imagerie cellulaire</div></div>
+    <div class="oc" data-team="mg" onclick="go('detail-offre')"><div class="oc-type">Cytométrie</div><div class="oc-title">Cytomètre BD LSRFortessa</div><div class="oc-meta">Roger-Gaudry, G-1020<br>Autonomie · Formation BD LSR requise</div><div class="oc-foot"><span class="badge b-ok">Active</span><span style="font-size:11px;color:var(--t3)">8 créneaux / sem.</span></div><div class="oc-team gest-only"><i class="ti ti-users-group"></i>Imagerie cellulaire</div></div>
+    <div class="oc" data-team="mg" onclick="go('detail-offre')"><div class="oc-type">Imagerie in vivo</div><div class="oc-title">IVIS Spectrum CT + Station</div><div class="oc-meta">Roger-Gaudry, G-1018<br>2 équipements liés · Avec opérateur</div><div class="oc-foot"><span class="badge b-warn">Maintenance</span><span style="font-size:11px;color:var(--t3)">Reprise 17 juin</span></div><div class="oc-team gest-only"><i class="ti ti-users-group"></i>Imagerie cellulaire</div></div>
+    <div class="oc" data-team="mg"><div class="oc-type">Microscopie</div><div class="oc-title">Microscopie électronique FEI Tecnai</div><div class="oc-meta">Roger-Gaudry, G-1022<br>Autonomie · Formation FEI requise</div><div class="oc-foot"><span class="badge b-neu">Brouillon</span><span style="font-size:11px;color:var(--t3)">Non publiée</span></div><div class="oc-team gest-only"><i class="ti ti-users-group"></i>Imagerie cellulaire</div></div>
   </div>
 </div>
 
@@ -828,6 +876,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div style="font-size:14px;font-weight:600">Informations générales</div><span class="badge b-ok">Active</span></div>
         <div class="ir"><span class="ir-l">Type de service</span><span>Avec opérateur</span></div>
         <div class="ir"><span class="ir-l">Infrastructure</span><span>Labo. imagerie cellulaire</span></div>
+        <div class="ir"><span class="ir-l">Plateforme</span><span><a style="color:var(--info);cursor:pointer" onclick="go('equipe')">Imagerie cellulaire</a></span></div>
         <div class="ir"><span class="ir-l">Opérateur</span><span>Jean-François Côté</span></div>
         <div class="ir"><span class="ir-l">Durée min / max</span><span>1h – 4h</span></div>
         <div class="ir"><span class="ir-l">Fenêtre de réservation</span><span>1 mois à l'avance</span></div>
@@ -1064,7 +1113,11 @@
   <div class="card" style="max-width:620px">
     <div class="fg"><label class="fl">Titre de l'offre <span style="color:var(--err)">*</span></label><input class="fi" id="f-titre" type="text" value="Microscopie confocale Leica SP8 — avec opérateur"></div>
     <div class="fg"><label class="fl">Description</label><textarea class="fi" rows="3">Séances de microscopie confocale supervisées par un opérateur qualifié. Idéal pour les chercheurs débutants ou les acquisitions complexes.</textarea></div>
-    <div class="fr"><div class="fg"><label class="fl">Infrastructure <span style="color:var(--err)">*</span></label><select class="fs" id="f-infra" onchange="onInfraChange(this)"><option value="">-- Sélectionner --</option><option value="Labo. imagerie cellulaire — Roger-Gaudry" selected>Labo. imagerie cellulaire — Roger-Gaudry</option><option value="Plateforme cytométrie — Ste-Justine">Plateforme cytométrie — Ste-Justine</option></select></div><div class="fg"><label class="fl">Type de service</label><select class="fs"><option>Avec opérateur</option><option>Autonomie (formation requise)</option><option>Autonomie (sans formation)</option><option>Formation initiale</option></select></div></div>
+    <div class="notice n-warn gest-only" id="notice-no-catalog"><i class="ti ti-lock"></i><span>Vous n'avez de droits sur aucune infrastructure dans le RIÉ. Pour créer une offre, demandez à un responsable de la plateforme de commencer le brouillon et d'attacher les équipements, ou demandez un accès à l'infrastructure dans le RIÉ. Vous pouvez poursuivre et gérer toutes les offres de la plateforme.</span></div>
+    <div class="fr"><div class="fg"><label class="fl">Infrastructure <span style="color:var(--err)">*</span></label><select class="fs" id="f-infra" onchange="onInfraChange(this)"><option value="">-- Sélectionner --</option><option value="Labo. imagerie cellulaire — Roger-Gaudry" selected>Labo. imagerie cellulaire — Roger-Gaudry</option><option value="Plateforme cytométrie — Ste-Justine">Plateforme cytométrie — Ste-Justine</option><option value="Labo. spectrométrie de masse — Marcelle-Coutu">Labo. spectrométrie de masse — Marcelle-Coutu</option></select></div><div class="fg"><label class="fl">Type de service</label><select class="fs"><option>Avec opérateur</option><option>Autonomie (formation requise)</option><option>Autonomie (sans formation)</option><option>Formation initiale</option></select></div></div>
+    <div id="team-suggest" class="notice n-info" style="display:none;align-items:flex-start"><i class="ti ti-users-group"></i><div style="flex:1"><div><strong id="team-suggest-name">La plateforme Cytométrie Ste-Justine</strong> a déjà des offres sur cette infrastructure.</div><div style="margin-top:2px">Comme vous gérez cette infrastructure dans le RIÉ, vous pouvez la rejoindre tout de suite comme membre : vous gérerez ses offres et leurs réservations, et cette offre y sera créée. Votre arrivée apparaît sur la page de la plateforme.</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm pri" onclick="rejoindreDepuisFormulaire()"><i class="ti ti-user-plus"></i>Rejoindre la plateforme</button><button class="btn sm ghost" onclick="document.getElementById('team-suggest').style.display='none'">Continuer sans la rejoindre</button></div></div></div>
+    <!-- La plateforme se propose d'après l'infrastructure choisie : la mienne si elle a déjà des offres sur cette infrastructure, sinon une nouvelle. -->
+    <div class="fg"><label class="fl">Plateforme <span style="color:var(--err)">*</span></label><select class="fs" id="f-equipe" onchange="renderPlateformeHint()"></select><div id="plateforme-hint" style="font-size:11px;color:var(--t3);margin-top:4px"></div></div>
     <div class="fr"><div class="fg"><label class="fl">Durée minimale</label><select class="fs"><option>30 min</option><option selected>1 heure</option><option>2 heures</option></select></div><div class="fg"><label class="fl">Durée maximale</label><select class="fs"><option>2 heures</option><option selected>4 heures</option><option>Journée</option></select></div></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px"><button class="btn" onclick="go('offres')">Annuler</button><button class="btn" onclick="saveDraft()"><i class="ti ti-device-floppy" style="color:var(--teal)"></i>Sauvegarder le brouillon</button><button class="btn pri" onclick="validateStep1()">Continuer <i class="ti ti-arrow-right"></i></button></div>
   </div>
@@ -1079,6 +1132,8 @@
     <div class="fg"><label class="fl">Équipements sélectionnés</label>
       <div id="equip-list" style="border:1px solid var(--bd);border-radius:var(--r-md);background:var(--card);padding:4px;"></div>
     </div>
+    <!-- Complément de la détection de l'étape 1 : précise quelle offre d'une autre plateforme utilise déjà l'équipement (brouillons compris). Lu dans la base Booking, sans appel au catalogue. -->
+    <div id="equip-dup" class="notice n-warn" style="display:none;align-items:flex-start"><i class="ti ti-copy"></i><div style="flex:1"><div id="equip-dup-text"></div><div style="margin-top:2px;color:var(--t2)">Deux offres peuvent utiliser le même équipement. Pour éviter un doublon, vous pouvez rejoindre cette plateforme et y créer votre offre.</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm pri" onclick="rejoindreDepuisEquipement()"><i class="ti ti-user-plus"></i>Rejoindre la plateforme</button><button class="btn sm ghost" onclick="document.getElementById('equip-dup').style.display='none'">Continuer</button></div></div></div>
     <div class="fg"><label class="fl">Ajouter un équipement depuis le RIÉ — <span id="equip-infra-label" style="font-weight:400;color:var(--t3)">Labo. imagerie cellulaire — Roger-Gaudry</span></label><input class="fi" type="text" id="equip-search" placeholder="Rechercher par nom, numéro de série..." oninput="toggleDD(this.value)" autocomplete="off"><div id="equip-dd" style="display:none" class="dd"></div></div>
     <div class="notice n-info"><i class="ti ti-info-circle"></i><span>Les composantes RIÉ de l'équipement (objectifs, détecteurs...) sont ajoutées automatiquement — les accessoires, logiciels et collections physiques ne le sont pas.</span></div>
     <div class="fg"><label class="fl">Opérateur assigné (optionnel)</label><select class="fs" id="f-operateur"><option value="">Aucun — accès en autonomie</option><option selected value="Jean-François Côté (technicien principal)">Jean-François Côté (technicien principal)</option><option value="Amira Mansouri (technicienne)">Amira Mansouri (technicienne)</option></select></div>
@@ -1826,10 +1881,96 @@
 
 
 <!-- MES ETUDIANTS (professeur) -->
+<!-- MES PLATEFORMES (membre de plusieurs plateformes) -->
+<div class="page" id="page-equipes">
+  <div class="ph"><div><div class="pt">Mes plateformes</div><div class="ps">Vous gérez les offres et les réservations de chacune de ces plateformes. Mes offres, Réservations et le Tableau de bord les regroupent toutes.</div></div></div>
+  <div class="card" style="margin-bottom:0">
+    <div class="rri" style="cursor:pointer" onclick="go('equipe')">
+      <div style="width:36px;height:36px;border-radius:var(--r-md);background:var(--info-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--info)"><i class="ti ti-users-group"></i></div>
+      <div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">Imagerie cellulaire</div><div style="font-size:11px;color:var(--t2)">2 membres · 4 offres · Labo. imagerie cellulaire</div></div>
+      <span class="badge b-neu">Membre</span><i class="ti ti-chevron-right" style="margin-left:8px;color:var(--t3)"></i>
+    </div>
+    <div class="rri" style="cursor:pointer;border:none" onclick="go('equipe-jd')">
+      <div style="width:36px;height:36px;border-radius:var(--r-md);background:var(--info-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--info)"><i class="ti ti-users-group"></i></div>
+      <div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">Cytométrie Ste-Justine</div><div style="font-size:11px;color:var(--t2)">3 membres · 2 offres · Plateforme cytométrie</div></div>
+      <span class="badge b-neu">Membre</span><i class="ti ti-chevron-right" style="margin-left:8px;color:var(--t3)"></i>
+    </div>
+  </div>
+</div>
+
+<!-- PLATEFORME CYTOMÉTRIE STE-JUSTINE (vue d'un membre : lecture seule) -->
+<div class="page" id="page-equipe-jd">
+  <div class="ph"><div><button class="btn ghost sm" onclick="go('equipes')" style="margin-bottom:8px;padding-left:0"><i class="ti ti-arrow-left"></i> Mes plateformes</button><div class="pt">Cytométrie Ste-Justine</div><div class="ps">Les membres gèrent toutes les offres de la plateforme et leurs réservations, quelle que soit l'infrastructure.</div></div></div>
+  <div class="card" style="margin-bottom:0">
+    <div style="margin-bottom:6px;font-size:14px;font-weight:600">Membres <span class="badge b-neu" style="margin-left:6px">3</span></div>
+    <div class="rri"><div style="width:36px;height:36px;border-radius:50%;background:var(--info-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--info)">JD</div><div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">John Doe</div><div style="font-size:11px;color:var(--t2)">Professeur · Pharmacologie</div></div><span class="badge b-info">Responsable</span></div>
+    <div class="rri"><div style="width:36px;height:36px;border-radius:50%;background:var(--info-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--info)">CL</div><div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">Chloé Lavoie</div><div style="font-size:11px;color:var(--t2)">Professeure · Pharmacologie</div></div><span class="badge b-info">Responsable</span></div>
+    <div class="rri" style="border:none"><div style="width:36px;height:36px;border-radius:50%;background:var(--ok-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--ok)">AR</div><div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">Alex Roy (vous)</div><div style="font-size:11px;color:var(--t2)">Assistant technique · Ajouté par John Doe le 2 juin 2026</div></div><span class="badge b-neu">Membre</span></div>
+  </div>
+</div>
+
+<!-- PLATEFORME -->
+<div class="page" id="page-equipe">
+  <div class="ph">
+    <div><button class="btn ghost sm gest-only" onclick="go('equipes')" style="margin-bottom:8px;padding-left:0"><i class="ti ti-arrow-left"></i> Mes plateformes</button><div class="pt" id="equipe-nom">Imagerie cellulaire</div><div class="ps">Les membres gèrent toutes les offres de la plateforme et leurs réservations, quelle que soit l'infrastructure.</div></div>
+    <button class="btn resp-only" onclick="renommerEquipe()"><i class="ti ti-edit"></i>Renommer</button>
+  </div>
+
+  <div class="notice n-info" style="margin-bottom:14px"><i class="ti ti-info-circle"></i><span>Faire partie de la plateforme ne donne pas accès au catalogue du RIÉ : choisir une infrastructure ou ajouter des équipements à une offre demande d'avoir ces droits dans le RIÉ. Les étudiants qui réservent sur vos projets se gèrent dans <a style="color:var(--info);cursor:pointer;text-decoration:underline" onclick="go('mes-etudiants')">Mes étudiants</a>.</span></div>
+
+  <!-- Demandes d'adhésion (responsables) -->
+  <div class="card resp-only" style="margin-bottom:14px">
+    <div style="margin-bottom:14px"><div style="font-size:14px;font-weight:600">Demandes d'adhésion <span class="badge b-warn" style="margin-left:6px">1</span></div><div style="font-size:12px;color:var(--t2);margin-top:2px">Ces personnes demandent à gérer les offres de la plateforme</div></div>
+    <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--warn-bg);border:1px solid #FAC775;border-radius:var(--r-md)">
+      <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--warn)">PC</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">Paul Côté</div><div style="font-size:11px;color:var(--t2)">Demande envoyée depuis la création d'une offre sur Labo. imagerie cellulaire · 10 juin 2026</div></div>
+      <div style="display:flex;gap:6px"><button class="btn sm pri" onclick="approuverAdhesion(this)"><i class="ti ti-check"></i>Approuver</button><button class="btn sm" onclick="refuserAdhesion(this)">Refuser</button></div>
+    </div>
+  </div>
+
+  <!-- Membres -->
+  <div class="card" style="margin-bottom:14px">
+    <div style="margin-bottom:6px;font-size:14px;font-weight:600">Membres <span class="badge b-neu" style="margin-left:6px" id="membres-count">2</span></div>
+    <div id="membres-list" style="display:flex;flex-direction:column">
+      <div class="rri" id="membre-sb" style="display:none">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--ok-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--ok)">SB</div>
+        <div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">Sophie Bélanger<span class="new-only-inline"> (vous)</span></div><div style="font-size:11px;color:var(--t2)">Coordonnatrice · A rejoint la plateforme aujourd'hui — gestionnaire de Labo. imagerie cellulaire dans le RIÉ</div></div>
+        <span class="badge b-neu">Membre</span>
+        <button class="btn sm dng resp-only" style="margin-left:8px" onclick="retirerMembre(this)"><i class="ti ti-user-x"></i>Retirer</button>
+      </div>
+      <div class="rri">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--info-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--info)">MG</div>
+        <div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">Marie Gagnon</div><div style="font-size:11px;color:var(--t2)">Professeure · Biochimie · Responsable depuis la création de la plateforme</div></div>
+        <span class="badge b-info">Responsable</span>
+        <button class="btn sm resp-only" style="margin-left:8px" disabled title="Il doit rester au moins un responsable dans la plateforme."><i class="ti ti-user-x"></i>Retirer</button>
+      </div>
+      <div class="rri" style="border:none">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--ok-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--ok)">AR</div>
+        <div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500">Alex Roy</div><div style="font-size:11px;color:var(--t2)">Assistant technique · Ajouté par Marie Gagnon le 12 mai 2026</div></div>
+        <select class="fs resp-only" style="width:auto;padding:4px 8px;font-size:12px" onchange="notify('Rôle mis à jour.')"><option selected>Membre</option><option>Responsable</option></select>
+        <span class="badge b-neu gest-only">Membre</span>
+        <button class="btn sm dng resp-only" style="margin-left:8px" onclick="retirerMembre(this)"><i class="ti ti-user-x"></i>Retirer</button>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--t3);margin-top:8px"><strong>Responsable</strong> : gère les offres, les réservations et les membres. <strong>Membre</strong> : gère les offres et les réservations.</div>
+  </div>
+
+  <!-- Ajouter un membre (responsables) -->
+  <div class="card resp-only" style="margin-bottom:0">
+    <div style="font-size:14px;font-weight:600;margin-bottom:12px">Ajouter un membre</div>
+    <div class="fr">
+      <div class="fg"><label class="fl">Personne</label><input class="fi" id="membre-search" type="text" placeholder="Rechercher par nom ou courriel UdeM..." autocomplete="off"></div>
+      <div class="fg"><label class="fl">Rôle</label><select class="fs" id="membre-role"><option selected>Membre</option><option>Responsable</option></select></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn pri" onclick="ajouterMembre()"><i class="ti ti-user-plus"></i>Ajouter à la plateforme</button></div>
+  </div>
+</div>
+
 <div class="page" id="page-mes-etudiants">
   <div class="ph">
     <div><div class="pt">Mes étudiants autorisés</div><div class="ps">Les étudiants autorisés peuvent réserver en votre nom sans validation de votre part à chaque réservation</div></div>
   </div>
+  <div class="notice n-info" style="margin-bottom:14px"><i class="ti ti-info-circle"></i><span>Vos étudiants réservent sur les projets de financement que vous leur assignez ; ils ne gèrent pas vos offres. Pour confier la gestion de vos offres à quelqu'un, ajoutez-le à votre <a style="color:var(--info);cursor:pointer;text-decoration:underline" onclick="go('equipe')">plateforme</a>.</span></div>
 
   <!-- Demandes en attente -->
   <div class="card" style="margin-bottom:14px">
@@ -2101,6 +2242,9 @@ const routes={
   'offre-creee':{title:'Offre publiée',page:'page-offre-creee',sb:'sb-resp',nav:'nav-offres'},
   'modal-refus':{title:'Refuser une réservation',page:'page-modal-refus',sb:'sb-resp',nav:'nav-dashboard'},
   'modal-annul-resp':{title:'Annuler une réservation',page:'page-modal-annul-resp',sb:'sb-resp',nav:'nav-reservations-resp'},
+  equipe:{title:'Plateforme',page:'page-equipe',sb:'sb-resp',nav:'nav-equipe'},
+  equipes:{title:'Mes plateformes',page:'page-equipes',sb:'sb-resp',nav:'nav-equipe'},
+  'equipe-jd':{title:'Plateforme',page:'page-equipe-jd',sb:'sb-resp',nav:'nav-equipe'},
   'mes-etudiants':{title:'Mes étudiants autorisés',page:'page-mes-etudiants',sb:'sb-resp',nav:'nav-mes-etudiants'},
   'rapport-etudiant':{title:"Rapport d'utilisation",page:'page-rapport-etudiant',sb:'sb-resp',nav:'nav-mes-etudiants'},
   'projets-etudiant':{title:'Financement de l\'étudiant',page:'page-projets-etudiant',sb:'sb-resp',nav:'nav-mes-etudiants'},
@@ -2120,10 +2264,36 @@ const routes={
   'annulation-confirmee':{title:'Réservation annulée',page:'page-annulation-confirmee',sb:'sb-user',nav:'nav-mes-reservations'},
 };
 function go(n){const r=routes[n];if(!r)return;document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(r.page).classList.add('active');document.getElementById('topbar-t').textContent=r.title;document.querySelectorAll('.s-item').forEach(el=>el.classList.remove('on'));const nav=document.getElementById(r.nav);if(nav)nav.classList.add('on');}
-function switchRole(role){document.getElementById('btn-resp').classList.toggle('on',role==='responsable');document.getElementById('btn-user').classList.toggle('on',role==='utilisateur');document.getElementById('sb-resp').style.display=role==='responsable'?'block':'none';document.getElementById('sb-user').style.display=role==='utilisateur'?'block':'none';if(role==='responsable'){document.getElementById('u-av').textContent='MG';document.getElementById('u-name').textContent='Marie Gagnon';document.getElementById('u-role').textContent='Responsable';go('dashboard');}else{document.getElementById('u-av').textContent='KB';document.getElementById('u-name').textContent='Karim Belkacem';document.getElementById('u-role').textContent='Chercheur — Biochimie';go('recherche');}}
+function switchRole(role){
+  const gest=role==='gestionnaire';
+  const nouveau=role==='nouveau';
+  const manages=role==='responsable'||gest||nouveau;
+  document.getElementById('btn-new').classList.toggle('on',nouveau);
+  document.body.classList.toggle('role-new',nouveau);
+  // Chaque passage au profil rejoue sa première visite : il n'est encore dans aucune plateforme.
+  if(nouveau) resetNouveauGestionnaire();
+  document.getElementById('btn-resp').classList.toggle('on',role==='responsable');
+  document.getElementById('btn-gest').classList.toggle('on',gest);
+  document.getElementById('btn-user').classList.toggle('on',role==='utilisateur');
+  document.body.classList.toggle('role-gest',gest);
+  document.getElementById('sb-resp').style.display=manages?'block':'none';
+  document.getElementById('sb-user').style.display=manages?'none':'block';
+  // Un membre délégué n'a pas de droits dans le RIÉ : le catalogue ne lui propose aucune infrastructure.
+  document.getElementById('f-infra').disabled=gest;
+  plateformesRejointes=[];
+  refreshPlateformeField(offerState.infra);
+  filterTeam(document.querySelector('#team-filter .chip'),'');
+  if(role==='responsable'){document.getElementById('u-av').textContent='MG';document.getElementById('u-name').textContent='Marie Gagnon';document.getElementById('u-role').textContent='Responsable — Imagerie cellulaire';document.getElementById('dash-hello').textContent='Bonjour, Marie';go('dashboard');}
+  else if(nouveau){document.getElementById('u-av').textContent='SB';document.getElementById('u-name').textContent='Sophie Bélanger';document.getElementById('u-role').textContent='Gest. infra (RIÉ) — aucune plateforme';document.getElementById('dash-hello').textContent='Bonjour, Sophie';go('offres');}
+  else if(gest){document.getElementById('u-av').textContent='AR';document.getElementById('u-name').textContent='Alex Roy';document.getElementById('u-role').textContent='Membre — Imagerie cellulaire';document.getElementById('dash-hello').textContent='Bonjour, Alex';go('dashboard');}
+  else{document.getElementById('u-av').textContent='KB';document.getElementById('u-name').textContent='Karim Belkacem';document.getElementById('u-role').textContent='Chercheur — Biochimie';go('recherche');}
+}
 function goApp(role){
   document.getElementById('screen-onboarding').style.display='none';
   document.getElementById('screen-app').style.display='block';
+  document.body.classList.remove('role-gest','role-new');
+  document.getElementById('btn-gest').classList.remove('on');
+  document.getElementById('btn-new').classList.remove('on');
   document.getElementById('btn-resp').classList.toggle('on', role==='responsable');
   document.getElementById('btn-user').classList.toggle('on', role==='utilisateur');
   document.getElementById('sb-resp').style.display = role==='responsable' ? 'block' : 'none';
@@ -3041,6 +3211,9 @@ const EQUIP_BY_INFRA={
     {name:'Leica SP8',ref:'#EQ-2041',loc:'Roger-Gaudry G-1015',comps:['Objectif 63x Huile à immersion','Détecteur HyD spectral']},
     {name:'Microscope FEI Tecnai',ref:'#EQ-1500',loc:'Roger-Gaudry G-1022',comps:['Caméra CCD Eagle']}
   ],
+  'Labo. spectrométrie de masse — Marcelle-Coutu':[
+    {name:'Orbitrap Exploris 480',ref:'#EQ-4102',loc:'Marcelle-Coutu M-310',comps:['Source nano-ESI']}
+  ],
   'Plateforme cytométrie — Ste-Justine':[
     {name:'BD LSRFortessa',ref:'#EQ-3010',loc:'Ste-Justine C-210',comps:['Laser violet 405nm','Module ADC']},
     {name:'Cytoflex S',ref:'#EQ-3050',loc:'Ste-Justine C-212',comps:['Module de tri automatisé']}
@@ -3064,6 +3237,7 @@ function renderEquipList(items){
   items.forEach(function(eq){
     const block=document.createElement('div');
     block.className='eq-block';
+    block.dataset.name=eq.name;
     block.style.cssText='padding:8px 10px;border-bottom:1px solid var(--bd)';
     let sub=eq.comps.map(function(c){return '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;margin-left:22px"><i class="ti ti-corner-down-right" style="font-size:12px;color:var(--t3)"></i><span style="font-size:12px;color:var(--t2);flex:1">'+c+'</span><span class="badge b-info">Composante</span></div>';}).join('');
     block.innerHTML='<div style="display:flex;align-items:center;gap:8px"><i class="ti ti-microscope" style="font-size:14px;color:var(--teal)"></i><span style="font-size:13px;font-weight:600;flex:1">'+eq.name+' <span style="color:var(--t3);font-weight:400">— '+eq.ref+'</span></span><button class="btn ghost sm" onclick="removeEquipBlock(this)" style="padding:2px 6px"><i class="ti ti-x" style="color:var(--err)"></i></button></div>'+sub;
@@ -3095,10 +3269,39 @@ function selectEquip(name){
   list.appendChild(block);
   offerState.step2Touched=true;
   offerState.equipChangedSinceStep3=true;
+  checkEquipDoublons();
 }
 function removeEquipBlock(btn){
   btn.closest('.eq-block').remove();
   offerState.equipChangedSinceStep3=true;
+  checkEquipDoublons();
+}
+// Offres existantes (brouillons compris) qui utilisent déjà un équipement, par plateforme.
+const OFFRES_PAR_EQUIPEMENT={
+  'Leica SP8':{offre:'Microscopie confocale Leica SP8',statut:'active',plateforme:'Imagerie cellulaire'},
+  'Microscope FEI Tecnai':{offre:'Microscopie électronique FEI Tecnai',statut:'brouillon',plateforme:'Imagerie cellulaire'},
+  'Cytoflex S':{offre:'Analyseur Cytek Aurora',statut:'brouillon',plateforme:'Cytométrie Ste-Justine'}
+};
+let equipDupPlateforme=null;
+function checkEquipDoublons(){
+  const box=document.getElementById('equip-dup'); if(!box)return;
+  const miennes=mesPlateformes();
+  const cible=document.getElementById('f-equipe').value;
+  const noms=[].map.call(document.querySelectorAll('#equip-list .eq-block'),function(b){return b.dataset.name;});
+  const hit=noms.map(function(n){return OFFRES_PAR_EQUIPEMENT[n]&&Object.assign({equip:n},OFFRES_PAR_EQUIPEMENT[n]);})
+    .filter(function(o){return o&&miennes.indexOf(o.plateforme)===-1&&o.plateforme!==cible;})[0];
+  equipDupPlateforme=hit?hit.plateforme:null;
+  box.style.display=hit?'flex':'none';
+  if(hit)document.getElementById('equip-dup-text').innerHTML='Le <strong>'+hit.equip+'</strong> est déjà utilisé dans une offre de la plateforme <strong>'+hit.plateforme+'</strong>.';
+}
+function rejoindreDepuisEquipement(){
+  if(!equipDupPlateforme)return;
+  const nom=equipDupPlateforme;
+  if(plateformesRejointes.indexOf(nom)===-1)plateformesRejointes.push(nom);
+  refreshPlateformeField(document.getElementById('f-infra').value);
+  document.getElementById('f-equipe').value=nom; renderPlateformeHint();
+  checkEquipDoublons();
+  notify("Vous avez rejoint la plateforme "+nom+". Cette offre y sera créée.");
 }
 function resetEquipList(){document.getElementById('equip-list').innerHTML='';}
 function resetFormationAndOperateur(){
@@ -3125,6 +3328,7 @@ function onInfraChange(sel){
         resetEquipList();
         resetFormationAndOperateur();
         renderEquipDropdown(next);
+        refreshPlateformeField(next);
         const n2=document.getElementById('notice-step2-reset'); if(n2)n2.style.display='flex';
       }
     );
@@ -3132,6 +3336,136 @@ function onInfraChange(sel){
     offerState.infra=next;
     renderEquipDropdown(next);
   }
+  refreshPlateformeField(sel.value);
+}
+
+// ── Plateformes ──
+// Une seule plateforme : sa page directement. Plusieurs : la liste « Mes plateformes ».
+function goEquipe(){
+  const b=document.body.classList;
+  if(b.contains('role-new')&&!b.contains('new-joined')){go('offres');return;}
+  go(b.contains('role-gest')?'equipes':'equipe');
+}
+// Rejoindre sur preuve du catalogue : le serveur revérifie auprès du RIÉ que l'usager gère l'infrastructure
+// de la plateforme, puis l'ajoute comme membre sans attendre un responsable. La provenance est conservée.
+function rejoindreParCatalogue(){
+  document.body.classList.add('new-joined');
+  document.getElementById('membre-sb').style.display='';
+  document.getElementById('membres-count').textContent='3';
+  document.getElementById('u-role').textContent='Membre — Imagerie cellulaire';
+  refreshPlateformeField(offerState.infra);
+  notify("Vous avez rejoint la plateforme Imagerie cellulaire. Le RIÉ a confirmé votre rôle sur Labo. imagerie cellulaire.");
+}
+function resetNouveauGestionnaire(){
+  document.body.classList.remove('new-joined');
+  document.getElementById('join-suggest').style.removeProperty('display');
+  document.getElementById('membre-sb').style.display='none';
+  document.getElementById('membres-count').textContent='2';
+}
+function filterTeam(chip,team){
+  document.querySelectorAll('#team-filter .chip').forEach(function(c){c.classList.toggle('on',c===chip);});
+  document.querySelectorAll('#offres-grid .oc').forEach(function(card){
+    card.classList.toggle('f-out',!!team&&card.dataset.team!==team);
+  });
+}
+// Plateformes Booking qui ont des offres sur chaque infrastructure (déduit des offres, rien n'est stocké en plus).
+const PLATEFORMES_PAR_INFRA={
+  'Labo. imagerie cellulaire — Roger-Gaudry':['Imagerie cellulaire'],
+  'Plateforme cytométrie — Ste-Justine':['Cytométrie Ste-Justine'],
+  'Labo. spectrométrie de masse — Marcelle-Coutu':[]
+};
+let plateformesRejointes=[];
+function mesPlateformes(){
+  const b=document.body.classList;
+  const base=b.contains('role-gest')?['Imagerie cellulaire','Cytométrie Ste-Justine']
+    :b.contains('role-new')?(b.contains('new-joined')?['Imagerie cellulaire']:[])
+    :['Imagerie cellulaire'];
+  return base.concat(plateformesRejointes.filter(function(p){return base.indexOf(p)===-1;}));
+}
+function nomNouvellePlateforme(infra){
+  const n=(infra||'').split(' — ')[0].replace(/^(Labo\.|Plateforme)\s+/,'');
+  return 'Nouvelle plateforme — '+(n.charAt(0).toUpperCase()+n.slice(1));
+}
+// Défaut : ma plateforme qui a déjà des offres sur cette infrastructure ; sinon une nouvelle plateforme.
+// L'usager peut toujours choisir une autre de ses plateformes.
+function refreshPlateformeField(infra){
+  const sel=document.getElementById('f-equipe'); if(!sel)return;
+  const miennes=mesPlateformes();
+  const surInfra=PLATEFORMES_PAR_INFRA[infra]||[];
+  const defaut=miennes.filter(function(p){return surInfra.indexOf(p)!==-1;})[0]||'__new__';
+  sel.innerHTML=miennes.map(function(p){return '<option value="'+p+'">'+p+'</option>';}).join('')
+    +'<option value="__new__">'+nomNouvellePlateforme(infra)+'</option>';
+  sel.value=defaut;
+  // Une plateforme d'un autre qui a déjà des offres ici : on propose de la rejoindre (preuve du catalogue).
+  const autre=surInfra.filter(function(p){return miennes.indexOf(p)===-1;})[0];
+  const box=document.getElementById('team-suggest');
+  if(box){box.style.display=autre&&!document.getElementById('f-infra').disabled?'flex':'none';}
+  if(autre)document.getElementById('team-suggest-name').textContent='La plateforme '+autre;
+  renderPlateformeHint();
+}
+function renderPlateformeHint(){
+  const sel=document.getElementById('f-equipe'); const hint=document.getElementById('plateforme-hint');
+  if(!sel||!hint)return;
+  const infra=document.getElementById('f-infra').value;
+  const surInfra=PLATEFORMES_PAR_INFRA[infra]||[];
+  if(sel.value==='__new__'){
+    hint.innerHTML="Une plateforme sera créée pour cette offre, avec vous comme responsable. Vous pourrez la renommer.";
+  } else if(infra&&surInfra.indexOf(sel.value)===-1){
+    hint.innerHTML="<span style=\"color:var(--warn)\"><i class=\"ti ti-alert-triangle\"></i> Cette plateforme n'a pas encore d'offre sur cette infrastructure. Les gestionnaires de l'infrastructure dans le RIÉ pourront alors la rejoindre, et gérer <strong>toutes</strong> ses offres.</span>";
+  } else {
+    hint.innerHTML="L'offre appartient à la plateforme : tous ses membres pourront la gérer, ainsi que ses réservations.";
+  }
+}
+// Même règle que dans « Mes offres » : le sélecteur ne propose que les infrastructures gérées dans le RIÉ,
+// donc choisir celle-ci vaut preuve. Le serveur revérifie, puis ajoute l'usager comme membre, sans approbation.
+function rejoindreDepuisFormulaire(){
+  const nom=document.getElementById('team-suggest-name').textContent.replace(/^La plateforme /,'');
+  plateformesRejointes.push(nom);
+  refreshPlateformeField(document.getElementById('f-infra').value);
+  notify("Vous avez rejoint la plateforme "+nom+". Cette offre y sera créée.");
+}
+document.addEventListener('DOMContentLoaded',function(){refreshPlateformeField(offerState.infra);});
+function approuverAdhesion(btn){
+  btn.parentElement.innerHTML='<span class="badge b-ok"><i class="ti ti-check"></i> Ajouté comme membre</span>';
+  notify("Paul Côté gère maintenant les offres de la plateforme.");
+}
+function refuserAdhesion(btn){
+  btn.parentElement.innerHTML='<span class="badge b-neu">Refusée</span>';
+}
+function retirerMembre(btn){
+  showConfirmModal(
+    "Retirer ce membre de la plateforme ?",
+    "Il ne pourra plus gérer les offres de la plateforme ni leurs réservations. Les offres et les réservations restent dans la plateforme.",
+    function(){
+      btn.closest('.rri').remove();
+      const c=document.getElementById('membres-count'); c.textContent=String(Number(c.textContent)-1);
+      notify('Membre retiré.');
+    }
+  );
+}
+function ajouterMembre(){
+  const input=document.getElementById('membre-search');
+  const name=input.value.trim();
+  if(!name){input.classList.add('err');return;}
+  input.classList.remove('err');
+  const role=document.getElementById('membre-role').value;
+  const initials=name.split(/\s+/).map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();
+  const row=document.createElement('div');
+  row.className='rri';
+  row.innerHTML='<div style="width:36px;height:36px;border-radius:50%;background:var(--ok-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:600;color:var(--ok)">'+initials+'</div>'
+    +'<div style="flex:1;margin-left:12px"><div style="font-size:13px;font-weight:500"></div><div style="font-size:11px;color:var(--t2)">Ajouté par Marie Gagnon aujourd\'hui</div></div>'
+    +'<span class="badge '+(role==='Responsable'?'b-info':'b-neu')+'">'+role+'</span>'
+    +'<button class="btn sm dng resp-only" style="margin-left:8px" onclick="retirerMembre(this)"><i class="ti ti-user-x"></i>Retirer</button>';
+  row.querySelector('div[style*="font-weight:500"]').textContent=name;
+  document.getElementById('membres-list').appendChild(row);
+  const c=document.getElementById('membres-count'); c.textContent=String(Number(c.textContent)+1);
+  input.value='';
+  notify(name+" peut maintenant gérer les offres de la plateforme.");
+}
+function renommerEquipe(){
+  const el=document.getElementById('equipe-nom');
+  const name=window.prompt("Nom de la plateforme",el.textContent);
+  if(name&&name.trim()){el.textContent=name.trim();notify('Plateforme renommée.');}
 }
 function proceedToStep3(){
   if(offerState.equipChangedSinceStep3 && offerState.step3Touched){
@@ -3516,6 +3850,7 @@ function validateStep1(){
   offerState.infra=infraSel.value;
   renderEquipDropdown(offerState.infra);
   go('nouvelle-offre-2');
+  checkEquipDoublons();
 }
 document.addEventListener('DOMContentLoaded',function(){
   renderEquipDropdown(offerState.infra);
